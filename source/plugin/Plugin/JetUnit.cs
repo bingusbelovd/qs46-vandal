@@ -13,6 +13,8 @@ namespace QS46Vandal
         private readonly ControlInputs own = new ControlInputs();
         private readonly float motorVolume;
         public float Limit = 1f;
+        /// <summary>0..1: what of the thrust gets out while the wings of a launched aircraft open.</summary>
+        public float Gate = 1f;
 
         public JetUnit(Turbofan jet, TurbineEngine motor)
         {
@@ -27,7 +29,7 @@ namespace QS46Vandal
         {
             if (Jet == null) return;
             own.throttle = q.JetsRun ? Mathf.Min(lever, q.BurnerFree ? 1f : q.Cfg.JetLeverMax) * Limit : 0f;
-            Jet.SetParasiticLoss(1.1f * Jet.staticThrust * (1f - q.JetOpen));
+            Jet.SetParasiticLoss(1.1f * Jet.staticThrust * (1f - q.JetOpen * Gate));
             if (Motor != null) Game.MotorVolume(Motor) = motorVolume * (1f - q.Progress);
         }
     }

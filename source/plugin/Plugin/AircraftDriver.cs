@@ -22,6 +22,23 @@ namespace QS46Vandal
         public bool IsDisplayCopy => Aircraft == null || !Aircraft.networked || GameManager.gameState == GameState.Encyclopedia;
         public bool IsLocalPlayer => GameManager.GetLocalAircraft(out Aircraft local) && local == Aircraft;
 
+        /// <summary>
+        /// Dropped in flight out of a C-75, flown by the game: no player, no hangar, no name from a mission, fast. These four are sent with the aircraft, so every machine finds the same answer, also one that joins later.
+        /// Known from Aircraft.SetLocalSim on, before anything of ours is attached.
+        /// </summary>
+        public bool Launched { get; private set; }
+        /// <summary>Nobody has reported a state of its wings yet: this machine sees it from its first moment. False on a machine that joins later.</summary>
+        public bool JustLaunched { get; private set; }
+
+        internal void LookAtSpawn()
+        {
+            Aircraft a = Aircraft;
+            Launched = a != null && a.networked && !a.playerRef.Valid() && a.startingVelocity.magnitude > Conversion.AirStart && string.IsNullOrEmpty(a.UniqueName) && a.NetworkspawningHangar == null;
+            if (!Launched) return;
+            ConvertNet net = a.GetComponent<ConvertNet>();
+            JustLaunched = net == null || (net.Now.Flags & (byte)ConvertNet.Bits.Valid) == 0 || net.Now.Wing > 125;
+        }
+
         private Dictionary<string, Transform> sockets;
 
         private void Awake()
@@ -34,6 +51,7 @@ namespace QS46Vandal
             sockets = GetComponentsInChildren<Socket>(true).GroupBy(s => string.IsNullOrEmpty(s.id) ? s.name : s.id).ToDictionary(g => g.Key, g => g.First().transform);
             LiveList.Add(this);
             Guard.Run("lamps_attach", () => LampBars.Attach(this));
+            Guard.Run("flight_view_attach", () => FlightView.Attach(this));
             if (Aircraft != null) Aircraft.onInitialize += OnInitialize;
             // Aircraft.OnStartClient returns before onInitialize in the encyclopedia
             if (GameManager.gameState == GameState.Encyclopedia) StartCoroutine(Airframe.DisplayCopy(this));

@@ -69,9 +69,9 @@
   "minElevation": -20,
   "maxElevation": 12,
   "lockTime": 0.35,
-  "aimSolver.correctShots": true,
+  "aimSolver.correctShots": false,
   "aimSolver.simulationInterval": 0.5,
-  "aimSolver.rakeAmount": 0.08,
+  "aimSolver.rakeAmount": 0.03,
   "aimSolver.rakeFrequency": 0.5
  },
  "mount": {
@@ -97,7 +97,7 @@
  "mass": 640,
  "drag": 0,
  "rcs": 0,
- "cost": 1.6,
+ "cost": 2.2,
  "extraComponents": [
   {
    "node": "qs46_gun50x2",

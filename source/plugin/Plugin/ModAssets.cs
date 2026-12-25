@@ -10,6 +10,8 @@ namespace QS46Vandal
     internal static class ModAssets
     {
         private static AssetBundle bundle;
+        /// <summary>Only a part of the C-75 packages, so on purpose not in the encyclopedia.</summary>
+        private const string Pallet = "qs46_cradle";
 
         public static List<AircraftDefinition> Aircraft { get; private set; } = new List<AircraftDefinition>();
         public static List<WeaponMount> Mounts { get; private set; } = new List<WeaponMount>();
@@ -50,7 +52,7 @@ namespace QS46Vandal
                 else if (identity.PrefabHash == 0 || hashes[identity.PrefabHash].Count() > 1) Problem("prefab_hash", d.jsonKey);
             }
             foreach (WeaponMount m in Mounts)
-                if (Encyclopedia.WeaponLookup == null || !Encyclopedia.WeaponLookup.TryGetValue(m.jsonKey, out WeaponMount live) || live != m) Problem("missing", m.jsonKey);
+                if (m.jsonKey != Pallet && (Encyclopedia.WeaponLookup == null || !Encyclopedia.WeaponLookup.TryGetValue(m.jsonKey, out WeaponMount live) || live != m)) Problem("missing", m.jsonKey);
             return problems;
         }
     }

@@ -19,11 +19,14 @@ namespace QS46Vandal
     {
         public static Plugin Instance { get; private set; }
         internal static Harmony Harmony { get; private set; }
+        /// <summary>BepInEx\config\&lt;id of the mod&gt;.cfg: false = the pilot's view of 1.3.0, from the nose tip and without the airframe. Read when an aircraft spawns.</summary>
+        internal static BepInEx.Configuration.ConfigEntry<bool> ShowAirframe { get; private set; }
 
         private void Awake()
         {
             Instance = this;
             Log.Source = Logger;
+            ShowAirframe = Config.Bind("View", "ShowAirframe", true, "Pilot's view: true = from the spine, with the nose and the wing roots in the picture. false = from the nose tip, without the airframe. After a change in this file restart the game.");
             try { Log.Info("loaded", "components", ComponentAssembly().GetName().Name); }
             catch (Exception e) { Logger.LogError($"QS46Vandal.Runtime.dll could not be loaded, so components on the bundle's prefabs will be missing: {e.Message}"); }
 
@@ -71,6 +74,9 @@ namespace QS46Vandal
                 case "tap": return c.Tap((int?)a["n"] ?? 1);
                 case "key": return c.Key((float?)a["x"] ?? 1f, (float?)a["s"] ?? 1f, (float?)a["stall"] ?? 0f);
                 case "status": return c.Describe();
+                case "home": return HomeState.Describe(AircraftDriver.Live.FirstOrDefault(d => d.Launched)?.Aircraft);
+                case "go home": { Aircraft h = AircraftDriver.Live.FirstOrDefault(d => d.Launched)?.Aircraft; if (h == null) return "none"; h.pilots[0].SwitchState(h.pilots[0].AILandingState); return HomeState.Describe(h); }
+                case "ai": return string.Join("\n", AircraftDriver.Live.Where(d => d.Launched).Select(d => AiWeapons.Describe(d.Aircraft)));
                 case "track": return TestHooks.Track((float?)a["seconds"] ?? 30f);
                 case "disc": return TestHooks.Disc(c, (int?)a["mode"] ?? 0);
                 case "strip": return StripLauncher.Test(c.Craft, null);
@@ -104,6 +110,7 @@ namespace QS46Vandal
                 aircraft.unitPrefab.AddComponent<ConvertNet>();             // the same place on every machine, before the first aircraft exists
             }
             Guard.Run("strip_ready", StripLauncher.Install);
+            Guard.Run("carry_ready", CarriedVandal.Install);
             Guard.Run("gun_ready", GunFuze.OnBundleReady);
             Guard.Run("skins_ready", SkinMemory.OnBundleReady);
             Guard.Run("lamp_pictures", LampBars.Pictures);

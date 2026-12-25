@@ -33,6 +33,8 @@ namespace QS46Vandal
             public static readonly AccessTools.FieldRef<Weapon, Hardpoint> Hardpoint = AccessTools.FieldRefAccess<Weapon, Hardpoint>(Game.Need(typeof(Weapon), "hardpoint"));
             public static readonly AccessTools.FieldRef<Turret, Weapon> AimSafety = AccessTools.FieldRefAccess<Turret, Weapon>(Game.Need(typeof(Turret), "aimSafetyWeapon"));
             public static readonly AccessTools.FieldRef<Turret, float> Traverse = AccessTools.FieldRefAccess<Turret, float>(Game.Need(typeof(Turret), "traverseAngle")), Elevation = AccessTools.FieldRefAccess<Turret, float>(Game.Need(typeof(Turret), "elevationAngle"));
+            public static readonly AccessTools.FieldRef<Turret, Vector3> Aim = AccessTools.FieldRefAccess<Turret, Vector3>(Game.Need(typeof(Turret), "aimVector"));
+            public static readonly AccessTools.FieldRef<Turret, AimSolver> Solver = AccessTools.FieldRefAccess<Turret, AimSolver>(Game.Need(typeof(Turret), "aimSolver"));
             public static readonly AccessTools.FieldRef<Turret, Transform> Elevator = AccessTools.FieldRefAccess<Turret, Transform>(Game.Need(typeof(Turret), "elevationTransform"));
             public static readonly AccessTools.FieldRef<Turret, float> TraverseRate = AccessTools.FieldRefAccess<Turret, float>(Game.Need(typeof(Turret), "traverseRate")), ElevationRate = AccessTools.FieldRefAccess<Turret, float>(Game.Need(typeof(Turret), "elevationRate")),
                 Lowest = AccessTools.FieldRefAccess<Turret, float>(Game.Need(typeof(Turret), "minElevation")), Highest = AccessTools.FieldRefAccess<Turret, float>(Game.Need(typeof(Turret), "maxElevation"));
@@ -53,6 +55,8 @@ namespace QS46Vandal
             private readonly Vector3 sledRest, sledWay, massRest, massWay, barrelRest, barrelWay;
             private readonly float swing;
             public readonly Transform Muzzle;
+            /// <summary>how the muzzle sits on its gun in the model</summary>
+            public readonly Quaternion MuzzleRest;
             public readonly ParticleSystem[] Flash;
             private bool kicked;
             private float drawn = -1f;
@@ -62,7 +66,7 @@ namespace QS46Vandal
 
             public Side(Transform arm, Transform level, Transform sled, Transform mass, Transform barrel, Transform muzzle, ParticleSystem[] flash, GunBaySettings set, float swing, float stroke)
             {
-                this.arm = arm; this.level = level; this.sled = sled; this.mass = mass; this.barrel = barrel; this.swing = swing; Muzzle = muzzle; Flash = flash;
+                this.arm = arm; this.level = level; this.sled = sled; this.mass = mass; this.barrel = barrel; this.swing = swing; Muzzle = muzzle; Flash = flash; MuzzleRest = muzzle.localRotation;
                 if (arm != null) armRest = arm.localRotation;
                 if (level != null) levelRest = level.localRotation;
                 if (sled != null) { sledRest = sled.localPosition; sledWay = sled.localRotation * Vector3.forward * set.sledTravel; }
@@ -94,6 +98,8 @@ namespace QS46Vandal
 
         /// <summary>m: with nothing selected both barrels point at a spot so far ahead</summary>
         private const float Far = 1000f, Near = 20f;
+        /// <summary>degrees: so close to the solver's line both barrels must be before a round leaves; the round itself then goes exactly along it (Lay)</summary>
+        private const float Gate = .3f;
 
         private GunBaySettings set;
         private Gun gun;
@@ -111,6 +117,8 @@ namespace QS46Vandal
         private bool held;                                   // test call "gun out"
         private bool chosen, tell;                           // see Tell
         private float lastShot = -9f;
+        private Unit seen;                                   // see FirstLook
+        private float looked = -9f;
         private string word;
 
         /// <summary>0 folded, 1 out; Ready = out, unlocked, may shoot when on target</summary>
@@ -201,7 +209,7 @@ namespace QS46Vandal
             }
             turret.SetStowed(!ready);                                                                       // stowed: does not aim, engage-at-will does not fire, barrel goes to the middle
             // The machine that flies the aircraft decides whether the barrel points at the target. The others only show and count its shots, so neither their own small aim error nor a swing that began a little later may swallow any.
-            gun.Safety = craft.LocalSim ? !(aimed && turret.IsOnTarget() && astray < 1f) : Share < .5f;
+            gun.Safety = craft.LocalSim ? !(aimed && Looking() && turret.IsOnTarget() && turret.GetAimError() < Gate && astray < Gate) : Share < .5f;
             if (station.Reloading == ready) { station.Reloading = !ready; station.Updated(); }               // "Ready()" is false while it swings: no trigger, no network traffic, the game's own reload bar shows the way
 
             Count();
@@ -295,12 +303,69 @@ namespace QS46Vandal
             float now = Time.timeSinceLevelLoad;
             tell |= now - lastShot > 3f;
             lastShot = now;
-            Side s = sides[next == 1 && Walled() ? 0 : next];
+            int side = next == 1 && Walled() ? 0 : next;
+            Side s = sides[side];
             next = (next + 1) % sides.Length;
             Transform[] muzzles = Stock.Muzzles(gun);
             if (!ReferenceEquals(muzzles[0], s.Muzzle)) { muzzles[0] = s.Muzzle; Stock.Flash(gun) = s.Flash; }
+            Lay(s, side);
             s.Kick();
             if (craft.LocalSim && push > 0f && craft.rb != null) craft.rb.AddForce(-push * s.Muzzle.forward, ForceMode.Impulse);       // at the centre of mass: no turning
+        }
+
+        /// <summary>
+        /// A target whose place our side does not know (any more): the solver then answers with nothing at all, the game leaves the barrel where it was and "on target" as it was, and the angle to an empty line is 0. The gun would fire at where
+        /// the nose happens to point.
+        /// </summary>
+        private bool Looking() => turret.GetTarget() == null || Stock.Aim(turret).sqrMagnitude > 1f;
+
+        /// <summary>
+        /// Turns the muzzle, not the barrel, onto the solver's line for this one round, by at most the gate. It takes out the small steps in which the turret turns and, for the left gun, the physics step by which it is late.
+        /// </summary>
+        private void Lay(Side s, int side)
+        {
+            Transform first = Stock.Elevator(turret), barrel = side == 0 ? first : set.elevation2;
+            s.Muzzle.localRotation = s.MuzzleRest;
+            Vector3 to = Stock.Aim(turret);
+            Unit t = turret.GetTarget();
+            if (!Ready || t == null || to.sqrMagnitude < 1e-6f) return;
+            if (side == 1) to = first.position + to.normalized * Mathf.Max((t.transform.position - first.position).magnitude, Near) - barrel.position;
+            Vector3 way = Vector3.RotateTowards(barrel.forward, to.normalized, Gate * Mathf.Deg2Rad, 0f);
+            s.Muzzle.rotation = Quaternion.FromToRotation(barrel.forward, way) * s.Muzzle.rotation;
+        }
+
+        /// <summary>
+        /// The game takes the target's acceleration from its speed one physics step ago, and keeps that speed when the target changes or while the turret was folded. The first step then sees a jump, and the lead is far off for about a second
+        /// and a half, the more the longer the round flies: with a helicopter crossing at 60 m/s, 2 km away, up to 200 m. At its first look at a target our solver starts from the target's own speed. All other turrets of the game stay as they are.
+        /// </summary>
+        [HarmonyPatch(typeof(AimSolver), nameof(AimSolver.GetAimVector))]
+        private static class FirstLook
+        {
+            private static void Prefix(AimSolver __instance, Unit ___currentTarget, ref Vector3 ___targetVelPrev, ref Vector3 ___targetAccelSmoothed, ref Vector3 ___targetAccelSmoothingVel, ref float ___lastSim)
+            {
+                if (Live.Count == 0 || ___currentTarget == null) return;
+                try
+                {
+                    foreach (GunBay b in Live.Values)
+                    {
+                        if (b.turret == null || !ReferenceEquals(Stock.Solver(b.turret), __instance)) continue;
+                        if (ReferenceEquals(b.seen, ___currentTarget) && Time.timeSinceLevelLoad - b.looked <= .1f) return;
+                        ___targetVelPrev = ___currentTarget.rb != null && ___currentTarget.speed >= 1f ? ___currentTarget.rb.linearVelocity : Vector3.zero;      // the solver's own rule
+                        ___targetAccelSmoothed = ___targetAccelSmoothingVel = Vector3.zero;
+                        ___lastSim = -100f;
+                        return;
+                    }
+                }
+                catch (Exception e) { Guard.Caught("gun_first_look", e); }
+            }
+
+            // An empty answer: our side does not know where the target is, the solver has not looked at it. Its first look is still to come.
+            private static void Postfix(AimSolver __instance, Unit ___currentTarget, Vector3 __result)
+            {
+                if (Live.Count == 0 || __result == Vector3.zero) return;
+                foreach (GunBay b in Live.Values)
+                    if (b.turret != null && ReferenceEquals(Stock.Solver(b.turret), __instance)) { b.seen = ___currentTarget; b.looked = Time.timeSinceLevelLoad; return; }
+            }
         }
 
         /// <summary>Something stands close in front of the left gun only. The game looks along the right one (Turret, "engage at will"; the same ray here), so the right barrel then takes this round too.</summary>

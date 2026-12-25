@@ -1,0 +1,12 @@
+{
+ "$schema": "../../kit/mounts/mount.schema.json", "schemaVersion": 1,
+ "id": "qs46_cradle", "kind": "store", "plug": null,
+ "//": "DRAFT, not built. The pallet under the folded QS-46 in the hold of the C-75. World origin of the model = floor below the aircraft's root (1.68 under it), NOT the hardpoint: the plugin places and moves the node 'cradle'. No colliders. Arms open about their local z: right -75, left +75 degrees.",
+ "mass": 700, "drag": 0, "rcs": 0, "cost": 0,
+ "mount": {"mountName": "QS-46 Air-Drop Pallet", "description": "Pallet that carries the folded QS-46 in the hold of the C-75. It leaves with the aircraft and falls away."},
+ "visuals": {"materials": {
+   "pallet": {"kind": "lit", "textures": {"_BaseMap": "art/qs46_crate_b.png", "_BumpMap": "art/qs46_crate_n.png", "_MetallicGlossMap": "art/qs46_crate_m.png"}, "floats": {"_Metallic": 1, "_Smoothness": 1}, "colors": {"_BaseColor": [1, 1, 1, 1]}},
+   "black": {"kind": "lit", "floats": {"_Metallic": 0, "_Smoothness": 0.05}, "colors": {"_BaseColor": [0.012, 0.012, 0.013, 1]}},
+   "steel": {"kind": "lit", "floats": {"_Metallic": 0.85, "_Smoothness": 0.52}, "colors": {"_BaseColor": [0.4, 0.39, 0.37, 1]}}},
+  "textureSize": 1024, "lod": {"lod0": 0.05, "cull": 0.004}}
+}

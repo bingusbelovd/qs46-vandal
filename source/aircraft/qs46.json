@@ -5,8 +5,8 @@
   "unitName": "QS-46 Vandal",
   "code": "QS-46",
   "description": "An unmanned hybrid-electric tiltrotor built for rapid deployment and light cargo transport. Originally designed for a helicopter escort role, the aircraft is equipped with a vertically-launched interceptor bay usable below 550km/h, deploying agile quadcopters with miniature explosive charges to intercept inbound missiles. The aircraft also has a low IR signature, further increasing the effectiveness of its onboard flares. The munitions bay is flexible and can be reconfigured to fit a variety of missions, as well as carry experimental weaponry.",
-  "value": 55,
-  "rank": 3,
+  "value": 30,
+  "rank": 1,
   "radarSize": 0.02,
   "mapIconSize": 1.3,
   "maxSpeedKmh": 1040
@@ -691,13 +691,13 @@
  "sensors": {
   "radar": {
    "part": "nose",
-   "range": 40000,
+   "range": 35000,
    "cone": 30,
    "power": 2.4,
    "jamTolerance": 0.5,
    "clutter": 0.15,
    "doppler": 0.1,
-   "minSignal": 0.6,
+   "minSignal": 0.7,
    "maxSignal": 4,
    "interval": 4
   },
@@ -2627,6 +2627,7 @@
      "RocketPod1_single",
      "AAM3_single",
      "AAM1_single",
+     "AAM2_single",
      "bomb_250_single",
      "bomb_250_glide_single",
      "bomb_glide1_single"

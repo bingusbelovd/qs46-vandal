@@ -247,7 +247,7 @@ namespace QS46Vandal
         {
             float dark = Mathf.Clamp01((night - .35f) / .65f);
             Vector3 from = b.Nose.TransformPoint(Vector3.Lerp(b.Front, b.Rear, .33f)), axis = b.Nose.TransformDirection(b.BeamDir), to = view - from; float d = to.magnitude;
-            if (!near || dark <= 0f || eye <= 0f || d < 1.5f) { Paint(b.Beam, 0f); return; }
+            if (!near || dark <= 0f || eye <= 0f || d < 1.5f || FlightView.Inside(craft)) { Paint(b.Beam, 0f); return; }
             to /= d;
             float along = Vector3.Dot(axis, to); Vector3 face = to - axis * along; float side = face.magnitude;
             if (side < .05f) { Paint(b.Beam, 0f); return; }

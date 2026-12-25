@@ -1,6 +1,6 @@
 QS-46 VANDAL - unmanned stop-fold tiltrotor for Nuclear Option
 
-A fast unmanned VTOL aircraft for escort, interception and attack duties. Two electric tiltrotors lift it off any deck in seconds.
+A fast unmanned VTOL aircraft for escort, interception and attack duties. 30 million, Rank 1. Two electric tiltrotors lift it off any deck in seconds.
 In flight the blades stop, fold back along the nacelles, and the jets inside the nacelles take over.
 
 INSTALL
@@ -27,6 +27,8 @@ FOLDING THE WINGS
 
 WEAPONS (the bay doors open by themselves when you fire)
   Nose tubes: 12 Interceptor Quadcopters. They pop up, unfold, tip over and ram missiles, drones and helicopters.
+     Two usually stop a missile, also a fast one, from a hover or in flight, and from the side too.
+     Hardest is a missile coming head-on while you fly fast towards it: fire early.
      Light and agile, range about 5 km. They launch below 550 km/h (153 m/s), in every flight mode; above that the weapon shows its safety lock.
   Side bays, choose one of three (or cargo):
    1. Inner and outer bay racks, left and right:
@@ -43,18 +45,19 @@ WEAPONS (the bay doors open by themselves when you fire)
       AGM-48 Strip Launcher: 21 AGM-48 in three metal strips of seven. The strips slide out of the left side, step on by one after each shot and stay out until you stop.
          Several targets marked: press the trigger once, one round goes to each; keep holding and the salvo repeats. With one target or none, hold for steady fire.
       Both stay in with the gear down or on the ground.
-  Wing root pylons (with every bay load): 20mm or 12.7mm gun pod, rocket pod, IRM-S2, MMR-S3, PAB-250, its glide version or a small glide bomb each side
+  Wing root pylons (with every bay load): 20mm or 12.7mm gun pod, rocket pod, IRM-S2, MMR-S3, AAM-29 Scythe, PAB-250, its glide version or a small glide bomb each side
   Good loads to set by hand:
      Gunship:       twin 50mm guns, IRM-S2 on the pylons        Tank hunter:  strip launcher, IRM-S2 on the pylons
      Medium range:  IRM-S1 inside, MMR-S3 outside and on pylons  Heavy strike: GPO-500 x1 in the heavy racks, IRM-S2 on the pylons
-  With full tanks, GPO-500 x2 with pylon stores and the twin guns with the glide PAB-250 on the pylons are over the take-off weight; the menu warns you.
+  With full tanks these are over the take-off weight: GPO-500 x2 with anything on the pylons, and the twin guns or PAB-250 x3 with the glide PAB-250 on the pylons; the menu warns you.
   All weapons except the Interceptor Quadcopter, the 50mm guns and the strip rack are the game's own.
 
-CARGO (instead of the bay weapons; the nose tubes and pylons stay loaded)
-  Left / Right Bay Cargo: two Light Supply Crates each side, 250 kg apiece. A crate rearms friendly vehicles near it, like the game's own pallets.
+CARGO
+  Left / Right Bay Cargo (instead of the bay weapons; the nose tubes and pylons stay loaded):
+     Two Light Supply Crates each side, 250 kg apiece. A crate rearms friendly vehicles near it, like the game's own pallets.
      Hold the trigger for about a second per crate. Close to the ground it slides out and stands beside the aircraft; above 5 m it leaves by parachute, also from low hover.
      Only on rotors, wings spread, below 60 m/s (216 km/h).
-  Sling: the game's own cargo hook, under the belly. Lifts pallets, fuel containers, light vehicles (tried: 3.5 t Hexhound SAM) and downed pilots.
+  Sling (with any load): the game's own cargo hook, under the belly. Lifts pallets, fuel containers, light vehicles (tried: 3.5 t Hexhound SAM) and downed pilots.
      Heavy loads need nearly full throttle: hover right above the load, select it, press the trigger, climb first, then fly.
      No jet mode with a load on the hook: release it first.
 
@@ -62,10 +65,34 @@ LIGHTS
   The light bars under the brow are real landing lights: full power with the gear down or the navigation lights on, a dim running light in
   rotor flight, dark as a jet. They light up the ground and show a faint beam at night. Other players see the same.
 
+LAUNCH FROM THE C-75 MERCATOR
+  The C-75 can carry one Vandal with folded wings in its cargo bay and drop it out of the open ramp in flight. Choose the load in the C-75's "Cargo Bay":
+     A2A, Escort, Anti-Armor, CAS, AGM-48 x21, Bombing, Stand-off, Multirole. The price is the Vandal's plus that of its weapons.
+  Select it like a weapon and press the trigger: gear up, at least 200 m above the ground, 420 to 720 km/h, wings and nose nearly level.
+     Higher up it needs more: about 470 km/h at 5 km, 580 at 9 km. If it does not go, the screen says why.
+     Standing still near an ammunition truck, a munitions container or an ammunition store, the C-75 loads a new one by itself, for the full price (31 to 34 million). Pallets are too small.
+  The Vandal spreads its wings in under two seconds, lights its jets and fights by itself.
+     It waits about three minutes for new targets, then flies to the nearest landing pad or deck of your side and lands.
+     The Escort stays with the C-75 while its fuel lasts and attacks only what comes within 10 km of it.
+     Like you it can fire its Interceptor Quadcopters only below 550 km/h, so right after the drop and in a fast chase it cannot use them.
+     Slower than that it does not answer every missile either: do not count on it to protect itself.
+     If there is no pad within range, or if a rotor is damaged, it destroys itself away from friends. A Vandal that lands goes to your side's stock; you do not get the money back.
+
+FLIGHT VIEW
+  The view from the aircraft now shows the airframe. At the default field of view of 50 the instrument panel covers the nose; set about 70 or more to see nose and wings.
+  If you prefer the old view without it: ShowAirframe = false in BepInEx\config\bingusmybeloved.qs46.cfg, then restart the game.
+
 GOOD TO KNOW
-  AI pilots do not fly this aircraft; only players do.
+  AI pilots fly only Vandals dropped from a C-75. Everywhere else it is for players.
 
 CHANGES
+  1.4.0  Launch from the C-75: folded in its cargo bay, out of the ramp, wings open in under two seconds, flown by the AI. Eight weapon packages.
+         Now 30 million instead of 55, and Rank 1 instead of 3. To fit the new price the radar now reaches 35 km instead of 40, like the Vagrant's, and the twin 50mm guns cost 0.6 million more. AAM-29 Scythe on the wing root pylons.
+         Interceptor Quadcopters fired in fast flight now also stop missiles that come from the side. Before, they fell behind and missed.
+         Interceptor Quadcopters burst exactly at their target. Before, the fuze could go off too early or too late at fast missiles, so that several hits did nothing.
+         Twin 50mm guns: far steadier at long range, right after the lock and against crossing targets. They no longer fire while the target's position is unknown.
+         The flight view shows the airframe.
+         Fixed: braking hard while rolling backwards could tip the aircraft on its tail and break it.
   1.3.0  Sounds of its own for the rotors, the electric motors and the jets, in the cockpit and outside
          The change between rotors and jet can be heard: rotor brake, blades folding and unfolding, spin-up and the drives that tilt the nacelles
          Fixed: the throttle readout now says AIRBRAKE while the air brakes are open.

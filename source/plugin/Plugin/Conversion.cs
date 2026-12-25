@@ -21,6 +21,9 @@ namespace QS46Vandal
 
         public readonly ConvertSequencer Seq = new ConvertSequencer(new ConvertConfig());
         public Aircraft Craft { get; private set; }
+        public AircraftDriver Driver { get; private set; }
+        /// <summary>What the pilot of a launched aircraft wants (HomeState): 2 jet, 1 aeroplane on rotors, 0 hover.</summary>
+        public int AiWish = 2;
         public RotorUnit[] Rotors { get; private set; }
         public JetUnit[] Jets { get; private set; }
         public ConvertNet Net { get; private set; }
@@ -52,17 +55,24 @@ namespace QS46Vandal
             var props = driver.All<ConstantSpeedProp>(); var jets = driver.All<Turbofan>(); var motors = driver.All<TurbineEngine>();
             if (props.Count != 2 || jets.Count != 2) { Log.Error("conversion_off", "props", props.Count, "jets", jets.Count); return null; }
             Conversion c = a.gameObject.AddComponent<Conversion>();
-            c.Craft = a;
+            c.Craft = a; c.Driver = driver;
             float X(Component t) => a.transform.InverseTransformPoint(t.transform.position).x;
             c.Rotors = props.OrderBy(X).Select(p => new RotorUnit(p, X(p) > 0f)).ToArray();
             c.Jets = jets.OrderBy(X).Select(j => new JetUnit(j, motors.OrderBy(m => Mathf.Abs(X(m) - X(j))).FirstOrDefault())).ToArray();
             c.Net = a.GetComponent<ConvertNet>();
             c.Tilt = new Nacelles(driver);
             c.Wings = new WingFold(driver);
+            bool dropped = driver.JustLaunched;
             c.pins = new Braces(driver);
             float v = Mathf.Max(a.speed, a.rb.linearVelocity.magnitude);
             c.Wish = v > AirStart ? 1 : 0;
-            if (c.Wish == 1 && a.LocalSim)
+            if (dropped)
+            {
+                // a jet with folded blades from its first moment, on every machine
+                c.Wish = 2; c.Seq.Snap(true, Stage.Jet, 1f); c.said = Stage.Jet; c.placed = true;
+                a.GetInputs().customAxis1 = 1f;
+            }
+            else if (c.Wish == 1 && a.LocalSim)
             {
                 if (v > JetStart && c.Tilt.Angle < 1f) { c.Wish = 2; c.Seq.Snap(true, Stage.Jet, 1f); c.said = Stage.Jet; }
                 else foreach (RotorUnit r in c.Rotors) r.AtSpeed(a);
@@ -87,7 +97,13 @@ namespace QS46Vandal
                 if (___initializedLocalSim) return;
                 TiltDriver tilt = __instance.GetComponent<TiltDriver>();
                 if (tilt == null || Mathf.Max(__instance.startingVelocity.magnitude, __instance.rb.linearVelocity.magnitude) < AirStart) return;
-                Guard.Run("air_start", () => Log.Event("air_start", "forward", Nacelles.Place(tilt, Nacelles.Forward)));
+                Guard.Run("air_start", () =>
+                {
+                    AircraftDriver d = __instance.GetComponent<AircraftDriver>();
+                    if (d != null) d.LookAtSpawn();
+                    bool forward = Nacelles.Place(tilt, Nacelles.Forward), folded = d != null && d.JustLaunched && WingFold.Place(tilt);
+                    Log.Event("air_start", "forward", forward, "folded", folded, "launched", d != null && d.Launched);
+                });
             }
         }
 
@@ -95,9 +111,12 @@ namespace QS46Vandal
 
         /// <summary>The game measures the height from the wheels, not from the middle of the aircraft.</summary>
         public bool OnGround => Craft.radarAlt < 0.6f && Craft.speed < 60f;
+        /// <summary>Rolling backwards on the wheels the full brake would throw it on its tail.</summary>
+        private bool RollsBack => Craft.LocalSim && OnGround && Craft.rb != null && Vector3.Dot(Craft.rb.linearVelocity, Craft.transform.forward) < -1f;
+        private const float BackBrake = 0.4f;
         public float LowestSpeed => MinSpeed * Mathf.Sqrt(Mathf.Max(mass, 1f) / MinMass * 1.225f / Mathf.Max(Craft.airDensity, 0.2f));
         /// <summary>The lever reaches the drives only while the wings are spread and locked.</summary>
-        private float Lever(ControlInputs pilot) => Wings.Spread ? pilot.throttle : 0f;
+        private float Lever(ControlInputs pilot) => Wings.Spread || Wings.Quick != null ? pilot.throttle : 0f;
 
         private void FixedUpdate() => Guard.Run("conversion", Step);
 
@@ -108,6 +127,7 @@ namespace QS46Vandal
             float dt = Time.fixedDeltaTime;
             mass = Craft.GetMass();
             if (Craft.LocalSim) Decide(pilot, dt); else Follow();
+            if (RollsBack) pilot.brake = Mathf.Min(pilot.brake, BackBrake);
             float lever = Lever(pilot), thrust = Rotors.Sum(r => r.Thrust) + Jets.Sum(j => j.Thrust);
             if (Seq.Stage == Stage.Rotor) { entryThrust = thrust; entryLever = Mathf.Max(lever, 0.05f); }
             Seq.Step(dt, new ConvertSense
@@ -123,7 +143,7 @@ namespace QS46Vandal
             // way back: the jets hold the speed under the limit of the turning blades. On the ground they never push
             float jetLever = OnGround ? 0f : Seq.WantJet ? lever : lever * Mathf.Clamp((MaxBackSpeed + 15f - Craft.speed) / 25f, 0.1f, 1f);
             foreach (RotorUnit r in Rotors) r.Write(Seq, pilot, Craft, lever);
-            foreach (JetUnit j in Jets) { j.Limit = OneJet(j); j.Write(Seq, jetLever); }
+            foreach (JetUnit j in Jets) { j.Limit = OneJet(j); j.Gate = Wings.Quick != null ? Wings.Quick.Thrust : 1f; j.Write(Seq, jetLever); }
             Tilt.Step(this, pilot, dt);
             Wings.Step(this, dt);
             pins.Step(Wings.Spread, dt);
@@ -162,7 +182,14 @@ namespace QS46Vandal
             bool local = GameManager.IsLocalAircraft(Craft);
             if (local && keys.Testing) keys.Read();
             int tap = local ? keys.Take() : 0, cross = local ? keys.TakeCross() : 0; float push = local ? keys.Push : 0f;
-            if (Craft.Player == null) { Seq.WantJet = false; Hand = null; return; }                        // no AI pilot flies the change
+            if (Craft.Player == null)
+            {
+                Hand = null;
+                if (!Driver.Launched) { Seq.WantJet = false; return; }                                     // no AI pilot flies the change, but for those we launch
+                Wish = AiWish;
+                Seq.WantJet = AiWish == 2 || Seq.WantJet && Seq.Stage == Stage.Jet && Craft.speed > MaxBackSpeed;
+                return;
+            }
             bool ground = OnGround;
             if (tap != 0) Log.Event("wish_key", "tap", tap, "wish", Wish, "ground", ground, "v", Craft.speed);
             if (ground)

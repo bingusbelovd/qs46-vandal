@@ -133,7 +133,7 @@
    "lineOfSight": true,
    "minRange": 100,
    "maxRange": 5000,
-   "maxSpeed": 400,
+   "maxSpeed": 1400,
    "maxAltitude": 10000,
    "minIR": 0.05,
    "minAlignment": 360
@@ -464,7 +464,11 @@
   "qs46_quad#Missile": {
    "basePitch": 1.5,
    "pitchRange": 0.5,
-   "maxPitchSpeed": 150
+   "maxPitchSpeed": 150,
+   "proxyFuse.minError": 0,
+   "proxyFuse.maxError": 0.5,
+   "proxyFuse.minErrorSpeed": 100000,
+   "proxyFuse.maxErrorSpeed": 200000
   }
  },
  "visuals": {
