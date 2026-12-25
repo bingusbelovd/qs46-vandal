@@ -81,6 +81,15 @@ namespace QS46Vandal
             return System.FormattableString.Invariant($"{a.definition.jsonKey} server={a.IsServer} asked={a.HasRequestedRearm} hq={a.NetworkHQ != null} speed={a.speed:0.00} radar={a.radarAlt:0.00} funds={a.Player.Allocation:0} found={found} [{stations}] rearmers={control?.Rearmers.Count ?? -1} near=[{boxes}]");
         }));
 
+        /// <summary>What every C-75 carries, its power, and whether radar and laser get enough of it (1 = all they ask for).</summary>
+        internal static string Power() => string.Join(" || ", UnitRegistry.allUnits.OfType<Aircraft>().Where(a => a.definition.jsonKey == "CargoJet1").Select(a =>
+        {
+            PowerSupply p = a.GetPowerSupply();
+            string Ratio(Component c) => HarmonyLib.Traverse.Create(c).Field("powerRatio").GetValue<float>().ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+            string radars = string.Join(" ", FindObjectsByType<Radar>(FindObjectsSortMode.None).Where(r => ReferenceEquals(HarmonyLib.Traverse.Create(r).Field("attachedUnit").GetValue(), a)).Select(r => $"{r.name}:on={r.activated}:ratio={Ratio(r)}")), lasers = string.Join(" ", FindObjectsByType<Laser>(FindObjectsSortMode.None).Where(l => (l.transform.position - a.transform.position).sqrMagnitude < 2500f).Select(l => $"{l.name}:ratio={Ratio(l)}"));
+            return System.FormattableString.Invariant($"load={string.Join(",", a.loadout.mounts.Select(m => m.WeaponMount == null ? "-" : m.WeaponMount.jsonKey))} mass={a.GetMass():0} charge_kj={p.GetChargeKJ():0} full={p.GetCharge():0.00} radar=[{radars}] laser=[{lasers}] knows={(a.NetworkHQ != null ? a.NetworkHQ.trackingDatabase.Count : -1)}");
+        }));
+
         /// <summary>{"flat":true}: the old flat HUD, {"flat":false}: the 3D one (F8 in the game), {}: no change. Tells what both throttle gauges say and which picture both tilt gauges show.</summary>
         internal static string Hud(bool? flat)
         {

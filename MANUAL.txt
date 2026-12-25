@@ -70,6 +70,9 @@ LAUNCH FROM THE C-75 MERCATOR
      A2A, Escort, Anti-Armor, CAS, AGM-48 x21, Bombing, Stand-off, Multirole. The price is the Vandal's plus that of its weapons.
   Select it like a weapon and press the trigger: gear up, at least 200 m above the ground, 420 to 720 km/h, wings and nose nearly level.
      Higher up it needs more: about 470 km/h at 5 km, 580 at 9 km. If it does not go, the screen says why.
+     The Vandal fills the rear of the hold. The Forward Drop Bays stay free: put GX-5 power modules there and the C-75 keeps its laser and AESA radar, or take two Q-4D or bombs along.
+     One pair of GX-5 is enough for the radar. While the radar is on, the laser recharges only at high throttle, in about 40 seconds. Turn the radar off with R and it takes about 30 seconds, also at cruising speed.
+     Rear Drop Bays and Custom Cargo do not fit beside it. If you choose Custom Cargo, the forward bays are emptied.
      Standing still near an ammunition truck, a munitions container or an ammunition store, the C-75 loads a new one by itself, for the full price (31 to 34 million). Pallets are too small.
   The Vandal spreads its wings in under two seconds, lights its jets and fights by itself.
      It waits about three minutes for new targets, then flies to the nearest landing pad or deck of your side and lands.
@@ -86,6 +89,7 @@ GOOD TO KNOW
   AI pilots fly only Vandals dropped from a C-75. Everywhere else it is for players.
 
 CHANGES
+  1.4.1  The C-75 can use its Forward Drop Bays with a Vandal aboard: GX-5 power modules for its laser and AESA radar, Q-4D or bombs. Before, a Vandal shut all its drop bays.
   1.4.0  Launch from the C-75: folded in its cargo bay, out of the ramp, wings open in under two seconds, flown by the AI. Eight weapon packages.
          Now 30 million instead of 55, and Rank 1 instead of 3. To fit the new price the radar now reaches 35 km instead of 40, like the Vagrant's, and the twin 50mm guns cost 0.6 million more. AAM-29 Scythe on the wing root pylons.
          Interceptor Quadcopters fired in fast flight now also stop missiles that come from the side. Before, they fell behind and missed.

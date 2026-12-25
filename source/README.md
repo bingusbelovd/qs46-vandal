@@ -1,4 +1,4 @@
-# Source of QS-46 Vandal 1.4.0
+# Source of QS-46 Vandal 1.4.1
 
 | Folder | What |
 |---|---|
@@ -18,7 +18,7 @@ dotnet build plugin/Plugin/Plugin.csproj -c Release
 
 If the game is not in the default Steam folder, change `gameDir` in `mod.json` or add `-p:GameDir="D:\path\to\Nuclear Option"`.
 
-To get the same code as the released 1.4.0 DLL, also add `-p:GameMvid=1b96e795-8bb8-4ae2-a019-be1a2d0cad41`. That is the ID of the game build it was made against (0.35.4); the plugin uses it only to log a warning when the game's code has changed.
+To get the same code as the released 1.4.1 DLL, also add `-p:GameMvid=1b96e795-8bb8-4ae2-a019-be1a2d0cad41`. That is the ID of the game build it was made against (0.35.4); the plugin uses it only to log a warning when the game's code has changed.
 
 ## Not included
 

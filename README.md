@@ -7,7 +7,7 @@ A fast unmanned VTOL aircraft for escort, interception and attack duties. 30 mil
 ## Install
 
 1. Install BepInEx 5 and Blueprinter 2.2.1 or newer.
-2. Download `QS-46_Vandal_1.4.0.zip` from this repository's Releases page.
+2. Download `QS-46_Vandal_1.4.1.zip` from this repository's Releases page.
 3. Put the `qs46` folder from the zip into `BepInEx\plugins`.
 
 In multiplayer everyone needs the same version of the mod. Tested with game version 0.35.4.
@@ -21,6 +21,10 @@ Controls, weapons and cargo are in [MANUAL.txt](MANUAL.txt).
 ## Source
 
 The source code of this version is in [source/](source/), with build instructions.
+
+## New in 1.4.1
+
+- The C-75's Forward Drop Bays stay free with a Vandal aboard: GX-5 power modules for its laser and AESA radar, two Q-4D or bombs
 
 ## New in 1.4.0
 

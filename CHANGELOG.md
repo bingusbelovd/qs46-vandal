@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.1
+
+### C-75 Mercator
+- The Forward Drop Bays now stay free with a Vandal aboard. Before, a Vandal shut all of the C-75's drop bays
+- Put GX-5 power modules there and the C-75 keeps its laser and AESA radar, or take two Q-4D or bombs along with the Vandal
+- One pair of GX-5 is enough for the radar. While the radar is on, the laser recharges only at high throttle, in about 40 seconds. With the radar off (R) it takes about 30 seconds, also at cruising speed
+- Rear Drop Bays and Custom Cargo still do not fit beside a Vandal. Choosing Custom Cargo empties the forward bays
+
 ## 1.4.0
 
 ### Launch from the C-75 Mercator

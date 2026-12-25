@@ -64,6 +64,7 @@ namespace QS46Vandal
         public static string TestCall(string name, string argsJson)
         {
             if (name == "rearm") return TestHooks.Rearm();
+            if (name == "c75") return TestHooks.Power();
             Conversion c = Conversion.Live.FirstOrDefault(x => GameManager.IsLocalAircraft(x.Craft)) ?? Conversion.Live.FirstOrDefault();
             if (c == null) return "no aircraft with a conversion";
             if (name == "convert_state") return c.Progress.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
@@ -111,6 +112,7 @@ namespace QS46Vandal
             }
             Guard.Run("strip_ready", StripLauncher.Install);
             Guard.Run("carry_ready", CarriedVandal.Install);
+            Guard.Run("front_bays_ready", FrontBays.Install);
             Guard.Run("gun_ready", GunFuze.OnBundleReady);
             Guard.Run("skins_ready", SkinMemory.OnBundleReady);
             Guard.Run("lamp_pictures", LampBars.Pictures);
