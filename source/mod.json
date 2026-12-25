@@ -1,0 +1,12 @@
+{
+  "id": "qs46",
+  "name": "QS-46 Vandal",
+  "version": "1.3.0",
+  "author": "bingusmybeloved",
+  "guid": "bingusmybeloved.qs46",
+  "namespace": "QS46Vandal",
+  "assetPrefix": "qs46_",
+  "bundleName": "qs46",
+  "gameDir": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Nuclear Option",
+  "blueprinterVersion": "2.2.1"
+}

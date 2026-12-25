@@ -1,0 +1,39 @@
+<Project>
+  <!-- Projects list game assemblies by name; they are compiled against the installed game and never copied (Private=false). -->
+  <ItemGroup>
+    <Reference Include="@(GameReference)"><HintPath>$(ManagedDir)\%(Identity).dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="@(BepInExReference)"><HintPath>$(GameDir)\BepInEx\core\%(Identity).dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <Target Name="CheckInputs" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(ModId)' == '' or '$(ModVersion)' == '' or '$(ModGuid)' == ''" Text="mod.json not found or incomplete: $(ModJsonFile)" />
+    <Error Condition="!Exists('$(ManagedDir)\Assembly-CSharp.dll')" Text="No Nuclear Option install at '$(GameDir)': correct gameDir in mod.json." />
+  </Target>
+
+  <!-- BepInPlugin needs constants, so mod.json becomes a generated class in obj\. -->
+  <Target Name="WriteModInfo" BeforeTargets="CoreCompile" Condition="'$(GenerateModInfo)' == 'true'">
+    <PropertyGroup>
+      <ModInfoFile>$(IntermediateOutputPath)ModInfo.g.cs</ModInfoFile>
+      <ModInfoText>// generated from mod.json
+namespace $(RootNamespace)
+{
+    internal static class ModInfo
+    {
+        public const string Id = "$(ModId)"%3B
+        public const string Guid = "$(ModGuid)"%3B
+        public const string Name = "$(ModName)"%3B
+        public const string Version = "$(ModVersion)"%3B
+        public const string Bundle = "$(ModBundle)"%3B
+        public const string Prefix = "$(ModPrefix)"%3B
+        public const string GameMvid = "$(GameMvid)"%3B
+    }
+}
+</ModInfoText>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(ModInfoFile)" Lines="$(ModInfoText)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(ModInfoFile)" />
+      <FileWrites Include="$(ModInfoFile)" />
+    </ItemGroup>
+  </Target>
+</Project>

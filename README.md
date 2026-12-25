@@ -18,6 +18,10 @@ The zip's checksum is in [SHA256SUMS.txt](SHA256SUMS.txt).
 
 Controls, weapons, cargo and the full changelog are in [MANUAL.txt](MANUAL.txt).
 
+## Source
+
+The source code of this version is in [source/](source/), with build instructions.
+
 ## New in 1.3.0
 
 - Its own sounds for the rotors, electric motors and jets, in the cockpit and outside

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Components that sit on prefabs in the bundle. The same DLL is imported into the Unity project, where the game code is
+       called GameCode-CSharp: a reference to Assembly-CSharp (or BepInEx, Harmony) would make Unity refuse to load it. Keep
+       the components to serialized data; the plugin reads them and does the work. build_plugin.ps1 checks the references. -->
+  <PropertyGroup>
+    <AssemblyName>QS46Vandal.Runtime</AssemblyName>
+    <RootNamespace>QS46Vandal.Runtime</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <GameReference Include="UnityEngine.CoreModule;UnityEngine.AudioModule;UnityEngine.ParticleSystemModule;UnityEngine.PhysicsModule;UnityEngine.AnimationModule" />
+  </ItemGroup>
+</Project>

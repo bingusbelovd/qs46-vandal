@@ -1,0 +1,192 @@
+{
+ "$schema": "../../kit/mounts/mount.schema.json",
+ "schemaVersion": 1,
+ "id": "qs46_gun50x2",
+ "kind": "turret",
+ "like": "turret_30mm_chaingun",
+ "info": {
+  "weaponName": "Twin 50mm Chaingun",
+  "shortName": "TWIN 50MM",
+  "description": "A unique 50mm chaingun design utilizing experimental recoil-control technology to improve accuracy. This weapon is equipped with variable-fuze rounds capable of adapting to airburst or HE while loaded, drastically improving mission flexibility.",
+  "muzzleVelocity": 1050,
+  "dragCoef": 0.15,
+  "pierceDamage": 775,
+  "blastDamage": 0.3,
+  "massPerRound": 3.5,
+  "costPerRound": 0.0008,
+  "fireInterval": 0,
+  "armorTierEffectiveness": 5,
+  "visibilityWhenFired": 4000,
+  "effectiveness.antiSurface": 0.55,
+  "effectiveness.antiAir": 0.35,
+  "effectiveness.antiMissile": 0,
+  "targetRequirements.maxRange": 2800,
+  "targetRequirements.maxSpeed": 300
+ },
+ "gun": {
+  "fireRate": 410,
+  "magazineCapacity": 240,
+  "magazines": 0,
+  "bulletSpread": 1.2,
+  "bulletSelfDestruct": 5,
+  "proximityTimer": true,
+  "recoilImpulse": 300,
+  "recoilTravel": 0.22,
+  "recoilRate": 22,
+  "recoilReturnRate": 5,
+  "tracerRatio": 1,
+  "tracerSize": 2.5,
+  "tracerColor": [
+   85.4,
+   58.5,
+   0,
+   1
+  ],
+  "volume": 1,
+  "pitch": 0.88,
+  "pitchVariation": 0.03,
+  "selfDestructEffect": {
+   "stock": "GameObject/airburst_57mm"
+  },
+  "impactEffectGround": {
+   "stock": "GameObject/cannonHit_50mm_dirt"
+  },
+  "impactEffectConcrete": {
+   "stock": "GameObject/cannonHit_50mm_concrete"
+  },
+  "impactEffectArmor": {
+   "stock": "GameObject/cannonHit_50mm_armor"
+  },
+  "impactEffectWater": {
+   "stock": "GameObject/cannonHit_50mm_water"
+  }
+ },
+ "turret": {
+  "stowed": true,
+  "traverseRate": 45,
+  "traverseRange": 12,
+  "elevationRate": 35,
+  "minElevation": -20,
+  "maxElevation": 12,
+  "lockTime": 0.35,
+  "aimSolver.correctShots": true,
+  "aimSolver.simulationInterval": 0.5,
+  "aimSolver.rakeAmount": 0.08,
+  "aimSolver.rakeFrequency": 0.5
+ },
+ "mount": {
+  "GearSafety": true,
+  "GroundSafety": true
+ },
+ "muzzles": [
+  "muzzle_1"
+ ],
+ "cones": [
+  {
+   "node": "cone_1",
+   "angle": 21
+  }
+ ],
+ "effects": {
+  "like": "gun_57mm_pod",
+  "scale": 0.9
+ },
+ "sounds": {
+  "like": "gun_57mm_pod"
+ },
+ "mass": 640,
+ "drag": 0,
+ "rcs": 0,
+ "cost": 1.6,
+ "extraComponents": [
+  {
+   "node": "qs46_gun50x2",
+   "type": "mod:GunBaySettings",
+   "fields": {
+    "arm": {
+     "ref": "gun_arm#Transform"
+    },
+    "level": {
+     "ref": "gun_level#Transform"
+    },
+    "sled": {
+     "ref": "gun_sled#Transform"
+    },
+    "countermass": {
+     "ref": "countermass#Transform"
+    },
+    "swingDegrees": -100.0,
+    "sledTravel": 0.3,
+    "countermassTravel": 0.22,
+    "doors": [
+     "leaf_R",
+     "sill_R",
+     "leaf_L",
+     "sill_L"
+    ],
+    "doorLead": 0.15,
+    "swing": 0.75,
+    "sledStart": 0.7,
+    "sledTime": 0.4,
+    "lingering": 3,
+    "closeShare": 0.45,
+    "arm2": {
+     "ref": "gun_arm_L#Transform"
+    },
+    "level2": {
+     "ref": "gun_level_L#Transform"
+    },
+    "sled2": {
+     "ref": "gun_sled_L#Transform"
+    },
+    "countermass2": {
+     "ref": "countermass_L#Transform"
+    },
+    "turret2": {
+     "ref": "turret_L#Transform"
+    },
+    "elevation2": {
+     "ref": "elevation_L#Transform"
+    },
+    "recoil2": {
+     "ref": "recoil_L#Transform"
+    },
+    "muzzle2": {
+     "ref": "muzzle_2#Transform"
+    },
+    "traverse2": 13
+   }
+  }
+ ],
+ "icon": "mounts/qs46_gun50x2_icon.png",
+ "visuals": {
+  "materials": {
+   "gun50": {
+    "kind": "lit",
+    "textures": {
+     "_BaseMap": "mounts/qs46_gun50x2_b.png",
+     "_BumpMap": "mounts/qs46_gun50x2_n.png",
+     "_MetallicGlossMap": "mounts/qs46_gun50x2_m.png",
+     "_OcclusionMap": "mounts/qs46_gun50x2_ao.png"
+    },
+    "floats": {
+     "_Metallic": 1,
+     "_Smoothness": 1
+    },
+    "colors": {
+     "_BaseColor": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "textureSize": 2048,
+  "lod": {
+   "lod0": 0.02,
+   "cull": 0.0022
+  }
+ }
+}

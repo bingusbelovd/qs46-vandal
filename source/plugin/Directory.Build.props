@@ -1,0 +1,45 @@
+<Project>
+  <!-- Identity, version and game folder come from ..\mod.json, so an IDE build and build_plugin.ps1 give the same DLLs.
+       -p:GameDir=... overrides the game folder. -->
+  <PropertyGroup>
+    <ModJsonFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\mod.json'))</ModJsonFile>
+    <ModJson Condition="Exists('$(ModJsonFile)')">$([System.IO.File]::ReadAllText('$(ModJsonFile)'))</ModJson>
+    <ModId>$([System.Text.RegularExpressions.Regex]::Match($(ModJson), '(?&lt;=&quot;id&quot;\s*:\s*&quot;)[^&quot;]*').Value)</ModId>
+    <ModName>$([System.Text.RegularExpressions.Regex]::Match($(ModJson), '(?&lt;=&quot;name&quot;\s*:\s*&quot;)[^&quot;]*').Value)</ModName>
+    <ModVersion>$([System.Text.RegularExpressions.Regex]::Match($(ModJson), '(?&lt;=&quot;version&quot;\s*:\s*&quot;)[^&quot;]*').Value)</ModVersion>
+    <ModGuid>$([System.Text.RegularExpressions.Regex]::Match($(ModJson), '(?&lt;=&quot;guid&quot;\s*:\s*&quot;)[^&quot;]*').Value)</ModGuid>
+    <ModBundle>$([System.Text.RegularExpressions.Regex]::Match($(ModJson), '(?&lt;=&quot;bundleName&quot;\s*:\s*&quot;)[^&quot;]*').Value)</ModBundle>
+    <ModPrefix>$([System.Text.RegularExpressions.Regex]::Match($(ModJson), '(?&lt;=&quot;assetPrefix&quot;\s*:\s*&quot;)[^&quot;]*').Value)</ModPrefix>
+    <GameDir Condition="'$(GameDir)' == ''">$([System.Text.RegularExpressions.Regex]::Match($(ModJson), '(?&lt;=&quot;gameDir&quot;\s*:\s*&quot;)[^&quot;]*').Value.Replace('\\', '\'))</GameDir>
+    <ManagedDir>$(GameDir)\NuclearOption_Data\Managed</ManagedDir>
+    <!-- Module version id of the game code this DLL is built against (build_plugin.ps1); the plugin compares it in game. -->
+    <GameMvid Condition="'$(GameMvid)' == ''"></GameMvid>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Version>$(ModVersion)</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DebugType>embedded</DebugType>
+    <Deterministic>true</Deterministic>
+    <NuGetAudit>false</NuGetAudit>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <!-- The game's assemblies name newer System.* facades than the netstandard2.1 pack; Mono unifies them at run time. -->
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
+    <!-- Keeps local folder names out of the DLL, so the same sources give the same bytes on every machine. -->
+    <PathMap>$(MSBuildThisFileDirectory)=/plugin/</PathMap>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin\**;obj\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <!-- build_plugin.ps1 keeps obj and bin out of the sources (build\obj); an IDE build uses the usual folders. -->
+  <PropertyGroup Condition="'$(NOKitObj)' != ''">
+    <BaseIntermediateOutputPath>$(NOKitObj)\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
+    <BaseOutputPath>$(NOKitObj)\bin\</BaseOutputPath>
+    <OutputPath>$(NOKitObj)\bin\</OutputPath>
+    <!-- NOKitObj is a short (8.3) path, the compiler gets the long one: without both, the Windows user name ends up in the debug data -->
+    <PathMap>$(PathMap),$(NOKitObj)\=/obj/,$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\build\obj'))\=/obj/</PathMap>
+  </PropertyGroup>
+</Project>

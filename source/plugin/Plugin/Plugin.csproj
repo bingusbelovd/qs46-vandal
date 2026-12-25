@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The BepInEx plugin: Harmony patches and run-time logic. -->
+  <PropertyGroup>
+    <AssemblyName>QS46Vandal</AssemblyName>
+    <RootNamespace>QS46Vandal</RootNamespace>
+    <GenerateModInfo>true</GenerateModInfo>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Runtime\Runtime.csproj" />
+    <BepInExReference Include="BepInEx;0Harmony" />
+    <GameReference Include="Assembly-CSharp;Mirage;Mirage.SocketLayer;UniTask;Newtonsoft.Json;Rewired_Core;Unity.TextMeshPro;UnityEngine.UI;UnityEngine;UnityEngine.CoreModule;UnityEngine.AssetBundleModule" />
+    <GameReference Include="UnityEngine.AudioModule;UnityEngine.ParticleSystemModule;UnityEngine.PhysicsModule;UnityEngine.UIModule;UnityEngine.VideoModule" />
+    <GameReference Include="Unity.RenderPipelines.Core.Runtime;Unity.RenderPipelines.Universal.Runtime" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,14 @@
+{
+ "$schema": "../../kit/mounts/mount.schema.json", "schemaVersion": 1,
+ "id": "qs46_strip21", "kind": "store", "plug": null,
+ "rounds": {"like": "AGM1_quad_internal", "length": 3.0, "speed": 25, "delay": 0.5},
+ "extraComponents": [{"node": "qs46_strip21", "type": "mod:StripSettings", "fields": {
+  "strips": [{"ref": "strip#Transform"}], "slide": [-1, 0, 0], "track": {"ref": "track#Transform"}, "trackTravel": 0.85, "doors": ["leaf_L", "sill_L"],
+  "firstTravel": 0.43, "stepTravel": 0.07667, "doorLead": 0.2, "outTime": 0.6, "speed": 2.45, "accel": 20, "interval": 0.3, "hold": 2, "closeShare": 0.16}}],
+ "mass": 250, "drag": 0, "rcs": 0, "cost": 0.30,
+ "mount": {"GearSafety": true, "GroundSafety": true},
+ "visuals": {"materials": {
+   "stock:jet_mechanical": "stock:jet_mechanical",
+   "strip21": {"kind": "lit", "textures": {"_BaseMap": "mounts/qs46_strip21_b.png", "_BumpMap": "mounts/qs46_strip21_n.png", "_MetallicGlossMap": "mounts/qs46_strip21_m.png"}, "floats": {"_Metallic": 1, "_Smoothness": 1}, "colors": {"_BaseColor": [1, 1, 1, 1]}}},
+  "textureSize": 2048, "lod": {"lod0": 0.02, "cull": 0.0022}}
+}

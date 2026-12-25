@@ -1,0 +1,2766 @@
+{
+ "schemaVersion": 1,
+ "id": "qs46",
+ "identity": {
+  "unitName": "QS-46 Vandal",
+  "code": "QS-46",
+  "description": "An unmanned hybrid-electric tiltrotor built for rapid deployment and light cargo transport. Originally designed for a helicopter escort role, the aircraft is equipped with a vertically-launched interceptor bay usable below 550km/h, deploying agile quadcopters with miniature explosive charges to intercept inbound missiles. The aircraft also has a low IR signature, further increasing the effectiveness of its onboard flares. The munitions bay is flexible and can be reconfigured to fit a variety of missions, as well as carry experimental weaponry.",
+  "value": 55,
+  "rank": 3,
+  "radarSize": 0.02,
+  "mapIconSize": 1.3,
+  "maxSpeedKmh": 1040
+ },
+ "crew": {
+  "unmanned": true,
+  "cockpitPart": "nose",
+  "visibleInFirstPerson": [
+   "keel_wall",
+   "pylon_mid_R_b",
+   "pylon_mid_R_c",
+   "pylon_mid_R_d",
+   "pylon_mid_R_e",
+   "pylon_mid_R_f",
+   "pylon_mid_R_g",
+   "pylon_mid_R_h",
+   "pylon_mid_L_b",
+   "pylon_mid_L_c",
+   "pylon_mid_L_d",
+   "pylon_mid_L_e",
+   "pylon_mid_L_f",
+   "pylon_mid_L_g",
+   "pylon_mid_L_h"
+  ]
+ },
+ "mass": {
+  "empty": 6010,
+  "maxTakeoff": 10107
+ },
+ "fuel": {
+  "capacity": 2000
+ },
+ "flight": {
+  "kind": "jet"
+ },
+ "loads": {
+  "gLimit": 8,
+  "sinkRate": 5
+ },
+ "aero": {
+  "airfoils": [
+   {
+    "name": "wing",
+    "lift": [
+     [
+      -3.142,
+      0.011,
+      1.93,
+      1.93
+     ],
+     [
+      -1.57,
+      0,
+      -2.01,
+      -2.01
+     ],
+     [
+      -0.785,
+      -1.2,
+      0,
+      0
+     ],
+     [
+      -0.4,
+      -1.1,
+      0.2,
+      0.2
+     ],
+     [
+      -0.3,
+      -1.3,
+      -0.01,
+      -0.01
+     ],
+     [
+      0,
+      0,
+      5.89,
+      5.89
+     ],
+     [
+      0.3,
+      1.3,
+      -0.01,
+      -0.01
+     ],
+     [
+      0.4,
+      1.1,
+      0.21,
+      0.21
+     ],
+     [
+      0.785,
+      1.2,
+      -0.03,
+      -0.03
+     ],
+     [
+      1.57,
+      0,
+      -1.81,
+      -1.81
+     ],
+     [
+      3.142,
+      0,
+      2.44,
+      2.44
+     ]
+    ],
+    "drag": [
+     [
+      -3.0,
+      -0.0013,
+      0,
+      0
+     ],
+     [
+      -1.493,
+      0.6,
+      -0.04,
+      -0.04
+     ],
+     [
+      -0.198,
+      0.1505,
+      -0.64,
+      -0.64
+     ],
+     [
+      -0.002,
+      0.0126,
+      0,
+      0
+     ],
+     [
+      0.201,
+      0.1504,
+      0.67,
+      0.67
+     ],
+     [
+      1.494,
+      0.6,
+      0.01,
+      0.01
+     ],
+     [
+      3.0,
+      0,
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "tail",
+    "lift": [
+     [
+      -3.142,
+      0.011,
+      1.93,
+      1.93
+     ],
+     [
+      -1.57,
+      0,
+      -2.01,
+      -2.01
+     ],
+     [
+      -0.785,
+      -1,
+      0,
+      0
+     ],
+     [
+      -0.274,
+      -0.727,
+      0.99,
+      0.99
+     ],
+     [
+      0,
+      0,
+      4.4,
+      4.4
+     ],
+     [
+      0.346,
+      0.807,
+      0.85,
+      0.85
+     ],
+     [
+      0.785,
+      0.999,
+      -0.03,
+      -0.03
+     ],
+     [
+      1.57,
+      0,
+      -1.81,
+      -1.81
+     ],
+     [
+      3.142,
+      0,
+      2.44,
+      2.44
+     ]
+    ],
+    "drag": [
+     [
+      -3.142,
+      0.1,
+      -0.01,
+      -0.01
+     ],
+     [
+      -1.57,
+      1,
+      0,
+      0
+     ],
+     [
+      -0.817,
+      0.5033,
+      -1.06,
+      -1.06
+     ],
+     [
+      -0.5,
+      0.2,
+      -0.77,
+      -0.77
+     ],
+     [
+      -0.25,
+      0.05,
+      -0.32,
+      -0.32
+     ],
+     [
+      0,
+      0.01,
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.05,
+      0.31,
+      0.31
+     ],
+     [
+      0.5,
+      0.2,
+      0.88,
+      0.88
+     ],
+     [
+      0.791,
+      0.5035,
+      1.22,
+      1.22
+     ],
+     [
+      1.57,
+      1,
+      0,
+      0
+     ],
+     [
+      3.021,
+      0.1,
+      0,
+      0
+     ]
+    ]
+   }
+  ],
+  "staticMargin": [
+   0,
+   0.9
+  ]
+ },
+ "parts": {
+  "qs46": {
+   "mass": 1850,
+   "wingArea": 2.0,
+   "dragArea": 0.24,
+   "airfoil": 0
+  },
+  "nose": {
+   "mass": 1480,
+   "wingArea": 0.7,
+   "dragArea": 0.05,
+   "airfoil": 0
+  },
+  "tail": {
+   "mass": 400,
+   "wingArea": 0.4,
+   "dragArea": 0.07,
+   "airfoil": 0
+  },
+  "wing1_L": {
+   "mass": 220,
+   "wingArea": 1.5,
+   "dragArea": 0.02,
+   "airfoil": 0
+  },
+  "wing2_L": {
+   "mass": 190,
+   "wingArea": 6.4,
+   "dragArea": 0.01,
+   "airfoil": 0
+  },
+  "flaperon_L": {
+   "mass": 40,
+   "wingArea": 1.9,
+   "dragArea": 0,
+   "airfoil": 0
+  },
+  "fin_L": {
+   "mass": 80,
+   "wingArea": 1.3,
+   "dragArea": 0.008,
+   "airfoil": 1
+  },
+  "ruddervator_L": {
+   "mass": 40,
+   "wingArea": 2.6,
+   "dragArea": 0,
+   "airfoil": 1
+  },
+  "engine_L": {
+   "mass": 380,
+   "wingArea": 0.9,
+   "dragArea": 0.05,
+   "airfoil": 0
+  },
+  "motor_L": {
+   "mass": 60,
+   "wingArea": 0,
+   "dragArea": 0,
+   "airfoil": 0
+  },
+  "hub_L": {
+   "mass": 130,
+   "wingArea": 0,
+   "dragArea": 0.03,
+   "airfoil": 0
+  },
+  "wing1_R": {
+   "mass": 220,
+   "wingArea": 1.5,
+   "dragArea": 0.02,
+   "airfoil": 0
+  },
+  "wing2_R": {
+   "mass": 190,
+   "wingArea": 6.4,
+   "dragArea": 0.01,
+   "airfoil": 0
+  },
+  "flaperon_R": {
+   "mass": 40,
+   "wingArea": 1.9,
+   "dragArea": 0,
+   "airfoil": 0
+  },
+  "fin_R": {
+   "mass": 80,
+   "wingArea": 1.3,
+   "dragArea": 0.008,
+   "airfoil": 1
+  },
+  "ruddervator_R": {
+   "mass": 40,
+   "wingArea": 2.6,
+   "dragArea": 0,
+   "airfoil": 1
+  },
+  "engine_R": {
+   "mass": 380,
+   "wingArea": 0.9,
+   "dragArea": 0.05,
+   "airfoil": 0
+  },
+  "motor_R": {
+   "mass": 60,
+   "wingArea": 0,
+   "dragArea": 0,
+   "airfoil": 0
+  },
+  "hub_R": {
+   "mass": 130,
+   "wingArea": 0,
+   "dragArea": 0.03,
+   "airfoil": 0
+  }
+ },
+ "controls": {
+  "surfaces": {
+   "flaperon_L": {
+    "roll": -25,
+    "servoSpeed": 70,
+    "split": {
+     "drag": 0.014,
+     "max": 50
+    }
+   },
+   "flaperon_R": {
+    "roll": 25,
+    "servoSpeed": 70,
+    "split": {
+     "drag": 0.014,
+     "max": 50
+    }
+   },
+   "ruddervator_L": {
+    "pitch": -25,
+    "yaw": 20,
+    "servoSpeed": 70
+   },
+   "ruddervator_R": {
+    "pitch": -25,
+    "yaw": -20,
+    "servoSpeed": 70
+   }
+  },
+  "swing": [
+   {
+    "driver": "plugin",
+    "parts": {
+     "engine_L": {
+      "angle": 90,
+      "speed": 25
+     },
+     "engine_R": {
+      "angle": 90,
+      "speed": 25
+     }
+    }
+   },
+   {
+    "driver": "plugin",
+    "deck": true,
+    "parts": {
+     "wing2_L": {
+      "angle": 120,
+      "speed": 20
+     },
+     "wing2_R": {
+      "angle": 120,
+      "speed": 20
+     }
+    }
+   }
+  ],
+  "fbw": {
+   "cornerSpeed": 160,
+   "takeoffSpeed": 40,
+   "maxRollSpeed": 250,
+   "maxPitchRate": 1,
+   "maxRollRate": 6,
+   "alphaLimit": 15,
+   "alphaStrength": 0.08,
+   "p": 10,
+   "i": 0.1,
+   "d": 0.8,
+   "rollTrimRate": 0.05,
+   "rollTrimLimit": 0.05,
+   "yawTightness": 1,
+   "yawWeathervaning": 0.05,
+   "rollTightness": 0.2,
+   "assistName": "Auto Convert"
+  }
+ },
+ "engines": [
+  {
+   "part": "engine_L",
+   "type": "Turbofan",
+   "maxThrust": 36500,
+   "spoolRate": 1500,
+   "altitudeThrust": [
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     8000,
+     0.5,
+     -0.0001,
+     -0.0001
+    ],
+    [
+     14500,
+     0.2,
+     0,
+     0
+    ]
+   ],
+   "speedThrust": [
+    [
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     40,
+     1,
+     0,
+     0
+    ],
+    [
+     64.8642,
+     0.9394,
+     -0.0013,
+     -0.0013
+    ],
+    [
+     300,
+     0.9,
+     0.0006,
+     0.0006
+    ],
+    [
+     400,
+     0.5,
+     -0.0156,
+     -0.0156
+    ]
+   ],
+   "fuelMin": 0.06,
+   "fuelMax": 0.58
+  },
+  {
+   "part": "engine_R",
+   "type": "Turbofan",
+   "maxThrust": 36500,
+   "spoolRate": 1500,
+   "altitudeThrust": [
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     8000,
+     0.5,
+     -0.0001,
+     -0.0001
+    ],
+    [
+     14500,
+     0.2,
+     0,
+     0
+    ]
+   ],
+   "speedThrust": [
+    [
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     40,
+     1,
+     0,
+     0
+    ],
+    [
+     64.8642,
+     0.9394,
+     -0.0013,
+     -0.0013
+    ],
+    [
+     300,
+     0.9,
+     0.0006,
+     0.0006
+    ],
+    [
+     400,
+     0.5,
+     -0.0156,
+     -0.0156
+    ]
+   ],
+   "fuelMin": 0.06,
+   "fuelMax": 0.58
+  }
+ ],
+ "gear": {
+  "F": {
+   "travel": 0.42,
+   "sag": 0.167,
+   "fold": 119.31,
+   "strutRotation": 0,
+   "foldSpeed": 50,
+   "wheelRadius": 0.2786,
+   "steering": true,
+   "steeringLock": 50,
+   "doors": {
+    "geardoor_nose_L": {
+     "open": -90
+    },
+    "geardoor_nose_R": {
+     "open": 90
+    }
+   },
+   "arms": [
+    {
+     "hinge1": "gear_F_brace1",
+     "hinge2": "gear_F_brace2",
+     "elbow": "gear_F_elbow"
+    }
+   ]
+  },
+  "L": {
+   "travel": 0.6,
+   "sag": 0.217,
+   "fold": 123.96,
+   "strutRotation": 0,
+   "foldSpeed": 50,
+   "wheelRadius": 0.3664,
+   "arms": [
+    {
+     "hinge1": "gear_L_link1",
+     "hinge2": "gear_L_link2",
+     "elbow": "gear_L_elbow"
+    }
+   ],
+   "differentialBrake": -1,
+   "doors": {
+    "geardoor_main_L": {
+     "open": -85
+    }
+   },
+   "foldMotion": [
+    0,
+    0,
+    0.025
+   ]
+  },
+  "R": {
+   "travel": 0.6,
+   "sag": 0.217,
+   "fold": 123.96,
+   "strutRotation": 0,
+   "foldSpeed": 50,
+   "wheelRadius": 0.3664,
+   "arms": [
+    {
+     "hinge1": "gear_R_link1",
+     "hinge2": "gear_R_link2",
+     "elbow": "gear_R_elbow"
+    }
+   ],
+   "differentialBrake": 1,
+   "doors": {
+    "geardoor_main_R": {
+     "open": 85
+    }
+   },
+   "foldMotion": [
+    0,
+    0,
+    0.025
+   ]
+  }
+ },
+ "sensors": {
+  "radar": {
+   "part": "nose",
+   "range": 40000,
+   "cone": 30,
+   "power": 2.4,
+   "jamTolerance": 0.5,
+   "clutter": 0.15,
+   "doppler": 0.1,
+   "minSignal": 0.6,
+   "maxSignal": 4,
+   "interval": 4
+  },
+  "eots": {
+   "range": 10000,
+   "magnification": 1,
+   "interval": 2
+  },
+  "targetCam": {
+   "part": "nose",
+   "socket": "cam_target",
+   "landingFov": 45
+  },
+  "laser": {
+   "range": 15000,
+   "maxTargets": 1
+  },
+  "radarLocator": true
+ },
+ "defence": {
+  "flares": {
+   "ammo": 64,
+   "sockets": [
+    "flare_L",
+    "flare_R"
+   ],
+   "interval": 0.2,
+   "grouping": 2,
+   "velocity": 20
+  },
+  "jammer": {
+   "intensity": 8,
+   "power": 50,
+   "capacitance": 100
+  },
+  "power": {
+   "sources": [
+    "engine_L",
+    "engine_R"
+   ],
+   "maxCharge": 400,
+   "maxPower": 60,
+   "chargePerRPM": 0.002
+  }
+ },
+ "ui": {
+  "hudExtras": "stock:QuadVTOL1_HUDExtras",
+  "tacScreen": "stock:tacScreen_Multirole1",
+  "script": "../art/ui/icons.py",
+  "bootVideo": "art/qs46_boot.webm",
+  "statusDisplay": {
+   "size": 300
+  },
+  "hiddenParts": [
+   "motor_L",
+   "motor_R"
+  ]
+ },
+ "overrides": {
+  "pilot_core#Pilot": {
+   "pilotType": 3
+  },
+  "nose#TargetCam": {
+   "vtolLandingCam": true,
+   "landingCamFoV": 45
+  },
+  "nose#ControlsFilter": {
+   "minSpeed": 0,
+   "autoHover": {
+    "Enabled": true,
+    "Active": false,
+    "setFlightAssistOff": false,
+    "customAxis1Position": 0,
+    "errorGain": 0.1,
+    "sensitivity": 0.2,
+    "hoverBaseThrottle": 0.5,
+    "climbSensitivity": 8,
+    "customAxisSlowDown": 0,
+    "correctionStrength": 0.5,
+    "maxSpeed": 20,
+    "attitudePIDFactors": {
+     "PID": [
+      0.25,
+      0.01,
+      0.1
+     ]
+    },
+    "altitudePIDFactors": {
+     "PID": [
+      0.01,
+      0.0001,
+      0.01
+     ]
+    }
+   }
+  },
+  "nose#WeaponManager": {
+   "hardpointSets[6].hardpoints[0].Plug": {
+    "ref": "keel_wall#MeshRenderer"
+   },
+   "hardpointSets[7].hardpoints[0].pylonOptions": [
+    {
+     "cargo": false,
+     "mount": {
+      "stock": "WeaponMount/AAM3_triple_internal_flat"
+     },
+     "renderer": {
+      "ref": "pylon_mid_R_b#MeshRenderer"
+     }
+    },
+    {
+     "cargo": false,
+     "mount": {
+      "stock": "WeaponMount/AGM_heavy_internalx2"
+     },
+     "renderer": {
+      "ref": "pylon_mid_R_c#MeshRenderer"
+     }
+    },
+    {
+     "cargo": false,
+     "mount": {
+      "stock": "WeaponMount/bomb_250_glide_internalx2"
+     },
+     "renderer": {
+      "ref": "pylon_mid_R_d#MeshRenderer"
+     }
+    },
+    {
+     "cargo": false,
+     "mount": {
+      "stock": "WeaponMount/bomb_250_internalx2"
+     },
+     "renderer": {
+      "ref": "pylon_mid_R_e#MeshRenderer"
+     }
+    },
+    {
+     "cargo": false,
+     "mount": {
+      "stock": "WeaponMount/bomb_250_internalx3"
+     },
+     "renderer": {
+      "ref": "pylon_mid_R_f#MeshRenderer"
+     }
+    },
+    {
+     "cargo": false,
+     "mount": {
+      "stock": "WeaponMount/bomb_500_internal"
+     },
+     "renderer": {
+      "ref": "pylon_mid_R_g#MeshRenderer"
+     }
+    },
+    {
+     "cargo": false,
+     "mount": {
+      "stock": "WeaponMount/bomb_500_internalx2"
+     },
+     "renderer": {
+      "ref": "pylon_mid_R_h#MeshRenderer"
+     }
+    },
+    {
+     "cargo": false,
+     "mount": null,
+     "renderer": {
+      "ref": "pylon_mid_R#MeshRenderer"
+     }
+    }
+   ],
+   "hardpointSets[7].hardpoints[1].pylonOptions": [
+    {
+     "cargo": false,
+     "mount": {
+      "stock": "WeaponMount/AAM3_triple_internal_flat"
+     },
+     "renderer": {
+      "ref": "pylon_mid_L_b#MeshRenderer"
+     }
+    },
+    {
+     "cargo": false,
+     "mount": {
+      "stock": "WeaponMount/AGM_heavy_internalx2"
+     },
+     "renderer": {
+      "ref": "pylon_mid_L_c#MeshRenderer"
+     }
+    },
+    {
+     "cargo": false,
+     "mount": {
+      "stock": "WeaponMount/bomb_250_glide_internalx2"
+     },
+     "renderer": {
+      "ref": "pylon_mid_L_d#MeshRenderer"
+     }
+    },
+    {
+     "cargo": false,
+     "mount": {
+      "stock": "WeaponMount/bomb_250_internalx2"
+     },
+     "renderer": {
+      "ref": "pylon_mid_L_e#MeshRenderer"
+     }
+    },
+    {
+     "cargo": false,
+     "mount": {
+      "stock": "WeaponMount/bomb_250_internalx3"
+     },
+     "renderer": {
+      "ref": "pylon_mid_L_f#MeshRenderer"
+     }
+    },
+    {
+     "cargo": false,
+     "mount": {
+      "stock": "WeaponMount/bomb_500_internal"
+     },
+     "renderer": {
+      "ref": "pylon_mid_L_g#MeshRenderer"
+     }
+    },
+    {
+     "cargo": false,
+     "mount": {
+      "stock": "WeaponMount/bomb_500_internalx2"
+     },
+     "renderer": {
+      "ref": "pylon_mid_L_h#MeshRenderer"
+     }
+    },
+    {
+     "cargo": false,
+     "mount": null,
+     "renderer": {
+      "ref": "pylon_mid_L#MeshRenderer"
+     }
+    }
+   ]
+  },
+  "pylon_mid_R_b#MeshRenderer": {
+   "m_Enabled": false
+  },
+  "pylon_mid_R_c#MeshRenderer": {
+   "m_Enabled": false
+  },
+  "pylon_mid_R_d#MeshRenderer": {
+   "m_Enabled": false
+  },
+  "pylon_mid_R_e#MeshRenderer": {
+   "m_Enabled": false
+  },
+  "pylon_mid_R_f#MeshRenderer": {
+   "m_Enabled": false
+  },
+  "pylon_mid_R_g#MeshRenderer": {
+   "m_Enabled": false
+  },
+  "pylon_mid_R_h#MeshRenderer": {
+   "m_Enabled": false
+  },
+  "pylon_mid_L_b#MeshRenderer": {
+   "m_Enabled": false
+  },
+  "pylon_mid_L_c#MeshRenderer": {
+   "m_Enabled": false
+  },
+  "pylon_mid_L_d#MeshRenderer": {
+   "m_Enabled": false
+  },
+  "pylon_mid_L_e#MeshRenderer": {
+   "m_Enabled": false
+  },
+  "pylon_mid_L_f#MeshRenderer": {
+   "m_Enabled": false
+  },
+  "pylon_mid_L_g#MeshRenderer": {
+   "m_Enabled": false
+  },
+  "pylon_mid_L_h#MeshRenderer": {
+   "m_Enabled": false
+  },
+  "qs46#Aircraft": {
+   "turbineAirExteriorSound": {
+    "asset": "sound/qs46_jet_air_ext_loop.wav"
+   },
+   "turbineAirInteriorSound": {
+    "asset": "sound/qs46_jet_air_int_loop.wav"
+   }
+  },
+  "engine_L#Turbofan": {
+   "exteriorSpoolSound": {
+    "asset": "sound/qs46_jet_spool_ext_loop.wav"
+   },
+   "interiorSpoolSound": {
+    "asset": "sound/qs46_jet_spool_int_loop.wav"
+   }
+  },
+  "engine_L#AudioSource": {
+   "m_audioClip": {
+    "asset": "sound/qs46_jet_spool_ext_loop.wav"
+   }
+  },
+  "engine_L#AudioSource[1]": {
+   "m_audioClip": {
+    "asset": "sound/qs46_jet_spool_intake_loop.wav"
+   }
+  },
+  "engine_R#Turbofan": {
+   "exteriorSpoolSound": {
+    "asset": "sound/qs46_jet_spool_ext_loop.wav"
+   },
+   "interiorSpoolSound": {
+    "asset": "sound/qs46_jet_spool_int_loop.wav"
+   }
+  },
+  "engine_R#AudioSource": {
+   "m_audioClip": {
+    "asset": "sound/qs46_jet_spool_ext_loop.wav"
+   }
+  },
+  "engine_R#AudioSource[1]": {
+   "m_audioClip": {
+    "asset": "sound/qs46_jet_spool_intake_loop.wav"
+   }
+  },
+  "nozzle_L#JetNozzle": {
+   "IRMin": 1.5,
+   "IRMax": 3.5
+  },
+  "nozzle_R#JetNozzle": {
+   "IRMin": 1.5,
+   "IRMax": 3.5
+  },
+  "AircraftAudio#AudioSource": {
+   "m_audioClip": {
+    "asset": "sound/qs46_jet_air_ext_loop.wav"
+   }
+  },
+  "AircraftAudio#AudioSource[1]": {
+   "m_audioClip": {
+    "asset": "sound/qs46_jet_front_loop.wav"
+   }
+  },
+  "AircraftAudio#AudioSource[2]": {
+   "m_audioClip": {
+    "asset": "sound/qs46_jet_distant_front_loop.wav"
+   }
+  },
+  "AircraftAudio#AudioSource[3]": {
+   "m_audioClip": {
+    "asset": "sound/qs46_jet_exhaust_high_loop.wav"
+   }
+  },
+  "AircraftAudio#AudioSource[4]": {
+   "m_audioClip": {
+    "asset": "sound/qs46_jet_exhaust_low_loop.wav"
+   }
+  },
+  "AircraftAudio#AudioSource[5]": {
+   "m_audioClip": {
+    "asset": "sound/qs46_jet_distant_back_loop.wav"
+   }
+  }
+ },
+ "extraNodes": [
+  {
+   "name": "propDiscCollider_L",
+   "parent": "prop_L",
+   "layer": 15
+  },
+  {
+   "name": "propDiscCollider_R",
+   "parent": "prop_R",
+   "layer": 15
+  },
+  {
+   "name": "hp_cargo_L",
+   "parent": "qs46",
+   "position": [
+    -0.39,
+    -0.84,
+    0.525
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "world": true
+  },
+  {
+   "name": "hp_cargo_R",
+   "parent": "qs46",
+   "position": [
+    0.39,
+    -0.84,
+    0.525
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "world": true
+  },
+  {
+   "name": "hp_sling",
+   "parent": "qs46",
+   "position": [
+    0,
+    -1.13,
+    -0.1
+   ],
+   "world": true
+  }
+ ],
+ "extraComponents": [
+  {
+   "node": "qs46",
+   "type": "Transmission",
+   "fields": {
+    "powerSources": [
+     {
+      "ref": "motor_L"
+     },
+     {
+      "ref": "motor_R"
+     }
+    ],
+    "governorSmoothing": 0.15
+   }
+  },
+  {
+   "node": "nose",
+   "type": "AudioSource",
+   "fields": {
+    "m_audioClip": {
+     "asset": "sound/qs46_rotor_startup.wav"
+    },
+    "OutputAudioMixerGroup": {
+     "stock": "MixerGroup/MasterAudioMixer/Effects_Main"
+    },
+    "m_PlayOnAwake": false,
+    "m_Volume": 0.5,
+    "Loop": false,
+    "Priority": 128,
+    "DopplerLevel": 0,
+    "MinDistance": 3,
+    "MaxDistance": 8,
+    "rolloffMode": 2,
+    "rolloffCustomCurve": {
+     "curve": [
+      [
+       0.0,
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.375,
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.75,
+       0.2,
+       -1.1636363636363636,
+       -1.1636363636363636
+      ],
+      [
+       1.0,
+       0.0,
+       -0.8,
+       -0.8
+      ]
+     ]
+    },
+    "panLevelCustomCurve": {
+     "curve": [
+      [
+       0.0,
+       1.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "node": "motor_L",
+   "type": "AudioSource",
+   "fields": {
+    "m_audioClip": {
+     "asset": "sound/qs46_rotor_motor_loop.wav"
+    },
+    "OutputAudioMixerGroup": {
+     "stock": "MixerGroup/MasterAudioMixer/Effects_General"
+    },
+    "m_PlayOnAwake": true,
+    "m_Volume": 0.0,
+    "Loop": true,
+    "Priority": 128,
+    "DopplerLevel": 0,
+    "MinDistance": 40,
+    "MaxDistance": 1000,
+    "rolloffMode": 2,
+    "rolloffCustomCurve": {
+     "curve": [
+      [
+       0.0,
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.04,
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       0.4792,
+       -5.208,
+       -5.208
+      ],
+      [
+       0.16,
+       0.2188,
+       -1.302799877131009,
+       -1.302799877131009
+      ],
+      [
+       0.32,
+       0.0885,
+       -0.32554996929689894,
+       -0.32554996929689894
+      ],
+      [
+       0.64,
+       0.0234,
+       -0.09852153667054714,
+       -0.09852153667054714
+      ],
+      [
+       1.0,
+       0.0,
+       -0.065,
+       -0.065
+      ]
+     ]
+    },
+    "panLevelCustomCurve": {
+     "curve": [
+      [
+       0.0,
+       1.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "node": "motor_L",
+   "type": "TurbineEngine",
+   "fields": {
+    "maxRPM": 3000,
+    "minRPM": 1000,
+    "maxPower": 1700000.0,
+    "powerAltitudeCurve": {
+     "curve": [
+      [
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       3,
+       0.95,
+       -0.09,
+       -0.09
+      ],
+      [
+       9,
+       0.4,
+       -0.07,
+       -0.07
+      ],
+      [
+       12,
+       0.25,
+       0,
+       0
+      ]
+     ]
+    },
+    "spoolUpTime": 0.35,
+    "startupTime": 0.5,
+    "pitch": 0.3,
+    "volume": 0.45,
+    "startupAudio": {
+     "ref": "nose#AudioSource"
+    },
+    "aircraft": {
+     "ref": "qs46#Aircraft"
+    },
+    "heatHazeParticles": [],
+    "maxFuelConsumption": 0.3,
+    "IRMin": 0,
+    "IRMax": 1.5,
+    "IRSourceTransform": {
+     "ref": "exhaust_motor_L#Transform"
+    },
+    "criticalParts": [
+     {
+      "ref": "engine_L#AeroPart"
+     },
+     {
+      "ref": "motor_L#AeroPart"
+     },
+     {
+      "ref": "hub_L#AeroPart"
+     }
+    ],
+    "criticalDamageThreshold": 70,
+    "failureEffect": {
+     "stock": "GameObject/turbineFIre"
+    },
+    "failureTransform": {
+     "ref": "motor_L#Transform"
+    },
+    "failureMessage": "LEFT ROTOR DRIVE FAIL",
+    "failureMessageAudio": {
+     "stock": "AudioClip/engineFire"
+    }
+   }
+  },
+  {
+   "node": "hub_visible_L",
+   "type": "AudioSource",
+   "fields": {
+    "m_audioClip": {
+     "asset": "sound/qs46_rotor_prop_ext_loop.wav"
+    },
+    "OutputAudioMixerGroup": {
+     "stock": "MixerGroup/MasterAudioMixer/Effects_General"
+    },
+    "m_PlayOnAwake": true,
+    "m_Volume": 0.0,
+    "Loop": true,
+    "Priority": 128,
+    "DopplerLevel": 1,
+    "MinDistance": 50,
+    "MaxDistance": 1500,
+    "rolloffMode": 2,
+    "rolloffCustomCurve": {
+     "curve": [
+      [
+       0.0,
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0333,
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0667,
+       0.4828,
+       -6.21080301999949,
+       -6.21080301999949
+      ],
+      [
+       0.1333,
+       0.2241,
+       -1.551409537043307,
+       -1.551409537043307
+      ],
+      [
+       0.2667,
+       0.0948,
+       -0.38769876873505127,
+       -0.38769876873505127
+      ],
+      [
+       0.5333,
+       0.0302,
+       -0.10214203403443026,
+       -0.10214203403443026
+      ],
+      [
+       1.0,
+       0.0,
+       -0.06470966359545748,
+       -0.06470966359545748
+      ]
+     ]
+    },
+    "panLevelCustomCurve": {
+     "curve": [
+      [
+       0.0,
+       1.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "node": "propDiscCollider_L",
+   "type": "MeshCollider",
+   "fields": {
+    "m_Mesh": {
+     "stock": "Mesh/quadVTOL1_propdisk_colmesh"
+    },
+    "m_Convex": true,
+    "m_IsTrigger": true,
+    "m_CookingOptions": 30,
+    "m_Enabled": false,
+    "m_Material": {
+     "stock": "PhysicMaterial/Metal"
+    }
+   }
+  },
+  {
+   "node": "propDiscCollider_L",
+   "type": "PropStrikeDetector",
+   "fields": {
+    "currentRadius": 5,
+    "propCollider": {
+     "ref": "propDiscCollider_L#MeshCollider"
+    }
+   }
+  },
+  {
+   "node": "prop_L",
+   "type": "ConstantSpeedProp",
+   "fields": {
+    "unitPart": {
+     "ref": "hub_L#AeroPart"
+    },
+    "transmission": {
+     "ref": "qs46#Transmission"
+    },
+    "oppositeCorner": null,
+    "turnDirection": -1,
+    "pitchDirection": -1,
+    "blades": [
+     {
+      "transform": {
+       "ref": "blade1_L#Transform"
+      },
+      "liftTransform": {
+       "ref": "blade1_L_lift#Transform"
+      },
+      "mass": 40,
+      "renderer": {
+       "ref": "bladeMesh1_L#MeshRenderer"
+      },
+      "bladeMeshFilter": {
+       "ref": "bladeMesh1_L#MeshFilter"
+      },
+      "struck": false
+     },
+     {
+      "transform": {
+       "ref": "blade2_L#Transform"
+      },
+      "liftTransform": {
+       "ref": "blade2_L_lift#Transform"
+      },
+      "mass": 40,
+      "renderer": {
+       "ref": "bladeMesh2_L#MeshRenderer"
+      },
+      "bladeMeshFilter": {
+       "ref": "bladeMesh2_L#MeshFilter"
+      },
+      "struck": false
+     },
+     {
+      "transform": {
+       "ref": "blade3_L#Transform"
+      },
+      "liftTransform": {
+       "ref": "blade3_L_lift#Transform"
+      },
+      "mass": 40,
+      "renderer": {
+       "ref": "bladeMesh3_L#MeshRenderer"
+      },
+      "bladeMeshFilter": {
+       "ref": "bladeMesh3_L#MeshFilter"
+      },
+      "struck": false
+     }
+    ],
+    "hubVisible": {
+     "ref": "hub_visible_L"
+    },
+    "propDisc": {
+     "ref": "propDisc_L#MeshFilter"
+    },
+    "bladeDamageMeshes": [
+     {
+      "asset": "qs46/qs46_bladeMesh1_L.asset"
+     }
+    ],
+    "fragmentPrefab": {
+     "stock": "GameObject/QuadVTOL1_propFragment"
+    },
+    "propDiscMeshes": [
+     null,
+     {
+      "asset": "qs46/qs46_propDisc_L.asset"
+     },
+     {
+      "asset": "qs46/qs46_propDisc_L.asset"
+     }
+    ],
+    "propDiscCollider": {
+     "ref": "propDiscCollider_L#MeshCollider"
+    },
+    "propStrikeDetector": {
+     "ref": "propDiscCollider_L#PropStrikeDetector"
+    },
+    "propDiskThicknessMin": 0.5,
+    "propDiskThicknessMax": 1.5,
+    "momentOfInertia": 1200,
+    "bladeLength": 3.68,
+    "hubRadius": 0.47,
+    "bladeEfficiency": 0.2,
+    "bladeDrag": 0.007,
+    "bladeStrength": 15000,
+    "propStrikeTolerance": 0.75,
+    "rpmLimit": 560,
+    "nominalPower": 1700000.0,
+    "bladeMinPitch": -7,
+    "bladeMaxPitch": 62,
+    "targetAOA": 7,
+    "pitchRate": 25,
+    "reversePitchBraking": -1.5,
+    "pitchPIDFactors": [
+     6,
+     0.001,
+     0.3
+    ],
+    "differentialControlFactors": [
+     0,
+     0,
+     0.22
+    ],
+    "featherIfPowerLost": false,
+    "propAudio": {
+     "ref": "hub_visible_L#AudioSource"
+    },
+    "interiorSound": {
+     "asset": "sound/qs46_rotor_prop_int_loop.wav"
+    },
+    "exteriorSound": {
+     "asset": "sound/qs46_rotor_prop_ext_loop.wav"
+    },
+    "volumeBase": 0.4,
+    "pitchBase": 0,
+    "rpmModifyVolume": 0.2,
+    "angleModifyVolume": 0.055,
+    "rpmModifyPitch": 1,
+    "angleModifyPitch": 0.02,
+    "propBlurLightsMaterial": null,
+    "hubFriction": 2000,
+    "propTorqueLimit": 32000
+   }
+  },
+  {
+   "node": "motor_R",
+   "type": "AudioSource",
+   "fields": {
+    "m_audioClip": {
+     "asset": "sound/qs46_rotor_motor_loop.wav"
+    },
+    "OutputAudioMixerGroup": {
+     "stock": "MixerGroup/MasterAudioMixer/Effects_General"
+    },
+    "m_PlayOnAwake": true,
+    "m_Volume": 0.0,
+    "Loop": true,
+    "Priority": 128,
+    "DopplerLevel": 0,
+    "MinDistance": 40,
+    "MaxDistance": 1000,
+    "rolloffMode": 2,
+    "rolloffCustomCurve": {
+     "curve": [
+      [
+       0.0,
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.04,
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       0.4792,
+       -5.208,
+       -5.208
+      ],
+      [
+       0.16,
+       0.2188,
+       -1.302799877131009,
+       -1.302799877131009
+      ],
+      [
+       0.32,
+       0.0885,
+       -0.32554996929689894,
+       -0.32554996929689894
+      ],
+      [
+       0.64,
+       0.0234,
+       -0.09852153667054714,
+       -0.09852153667054714
+      ],
+      [
+       1.0,
+       0.0,
+       -0.065,
+       -0.065
+      ]
+     ]
+    },
+    "panLevelCustomCurve": {
+     "curve": [
+      [
+       0.0,
+       1.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "node": "motor_R",
+   "type": "TurbineEngine",
+   "fields": {
+    "maxRPM": 3000,
+    "minRPM": 1000,
+    "maxPower": 1700000.0,
+    "powerAltitudeCurve": {
+     "curve": [
+      [
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       3,
+       0.95,
+       -0.09,
+       -0.09
+      ],
+      [
+       9,
+       0.4,
+       -0.07,
+       -0.07
+      ],
+      [
+       12,
+       0.25,
+       0,
+       0
+      ]
+     ]
+    },
+    "spoolUpTime": 0.35,
+    "startupTime": 0.5,
+    "pitch": 0.3,
+    "volume": 0.45,
+    "startupAudio": {
+     "ref": "nose#AudioSource"
+    },
+    "aircraft": {
+     "ref": "qs46#Aircraft"
+    },
+    "heatHazeParticles": [],
+    "maxFuelConsumption": 0.3,
+    "IRMin": 0,
+    "IRMax": 1.5,
+    "IRSourceTransform": {
+     "ref": "exhaust_motor_R#Transform"
+    },
+    "criticalParts": [
+     {
+      "ref": "engine_R#AeroPart"
+     },
+     {
+      "ref": "motor_R#AeroPart"
+     },
+     {
+      "ref": "hub_R#AeroPart"
+     }
+    ],
+    "criticalDamageThreshold": 70,
+    "failureEffect": {
+     "stock": "GameObject/turbineFIre"
+    },
+    "failureTransform": {
+     "ref": "motor_R#Transform"
+    },
+    "failureMessage": "RIGHT ROTOR DRIVE FAIL",
+    "failureMessageAudio": {
+     "stock": "AudioClip/engineFire"
+    }
+   }
+  },
+  {
+   "node": "hub_visible_R",
+   "type": "AudioSource",
+   "fields": {
+    "m_audioClip": {
+     "asset": "sound/qs46_rotor_prop_ext_loop.wav"
+    },
+    "OutputAudioMixerGroup": {
+     "stock": "MixerGroup/MasterAudioMixer/Effects_General"
+    },
+    "m_PlayOnAwake": true,
+    "m_Volume": 0.0,
+    "Loop": true,
+    "Priority": 128,
+    "DopplerLevel": 1,
+    "MinDistance": 50,
+    "MaxDistance": 1500,
+    "rolloffMode": 2,
+    "rolloffCustomCurve": {
+     "curve": [
+      [
+       0.0,
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0333,
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0667,
+       0.4828,
+       -6.21080301999949,
+       -6.21080301999949
+      ],
+      [
+       0.1333,
+       0.2241,
+       -1.551409537043307,
+       -1.551409537043307
+      ],
+      [
+       0.2667,
+       0.0948,
+       -0.38769876873505127,
+       -0.38769876873505127
+      ],
+      [
+       0.5333,
+       0.0302,
+       -0.10214203403443026,
+       -0.10214203403443026
+      ],
+      [
+       1.0,
+       0.0,
+       -0.06470966359545748,
+       -0.06470966359545748
+      ]
+     ]
+    },
+    "panLevelCustomCurve": {
+     "curve": [
+      [
+       0.0,
+       1.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "node": "propDiscCollider_R",
+   "type": "MeshCollider",
+   "fields": {
+    "m_Mesh": {
+     "stock": "Mesh/quadVTOL1_propdisk_colmesh"
+    },
+    "m_Convex": true,
+    "m_IsTrigger": true,
+    "m_CookingOptions": 30,
+    "m_Enabled": false,
+    "m_Material": {
+     "stock": "PhysicMaterial/Metal"
+    }
+   }
+  },
+  {
+   "node": "propDiscCollider_R",
+   "type": "PropStrikeDetector",
+   "fields": {
+    "currentRadius": 5,
+    "propCollider": {
+     "ref": "propDiscCollider_R#MeshCollider"
+    }
+   }
+  },
+  {
+   "node": "prop_R",
+   "type": "ConstantSpeedProp",
+   "fields": {
+    "unitPart": {
+     "ref": "hub_R#AeroPart"
+    },
+    "transmission": {
+     "ref": "qs46#Transmission"
+    },
+    "oppositeCorner": null,
+    "turnDirection": 1,
+    "pitchDirection": -1,
+    "blades": [
+     {
+      "transform": {
+       "ref": "blade1_R#Transform"
+      },
+      "liftTransform": {
+       "ref": "blade1_R_lift#Transform"
+      },
+      "mass": 40,
+      "renderer": {
+       "ref": "bladeMesh1_R#MeshRenderer"
+      },
+      "bladeMeshFilter": {
+       "ref": "bladeMesh1_R#MeshFilter"
+      },
+      "struck": false
+     },
+     {
+      "transform": {
+       "ref": "blade2_R#Transform"
+      },
+      "liftTransform": {
+       "ref": "blade2_R_lift#Transform"
+      },
+      "mass": 40,
+      "renderer": {
+       "ref": "bladeMesh2_R#MeshRenderer"
+      },
+      "bladeMeshFilter": {
+       "ref": "bladeMesh2_R#MeshFilter"
+      },
+      "struck": false
+     },
+     {
+      "transform": {
+       "ref": "blade3_R#Transform"
+      },
+      "liftTransform": {
+       "ref": "blade3_R_lift#Transform"
+      },
+      "mass": 40,
+      "renderer": {
+       "ref": "bladeMesh3_R#MeshRenderer"
+      },
+      "bladeMeshFilter": {
+       "ref": "bladeMesh3_R#MeshFilter"
+      },
+      "struck": false
+     }
+    ],
+    "hubVisible": {
+     "ref": "hub_visible_R"
+    },
+    "propDisc": {
+     "ref": "propDisc_R#MeshFilter"
+    },
+    "bladeDamageMeshes": [
+     {
+      "asset": "qs46/qs46_bladeMesh1_R.asset"
+     }
+    ],
+    "fragmentPrefab": {
+     "stock": "GameObject/QuadVTOL1_propFragment"
+    },
+    "propDiscMeshes": [
+     null,
+     {
+      "asset": "qs46/qs46_propDisc_R.asset"
+     },
+     {
+      "asset": "qs46/qs46_propDisc_R.asset"
+     }
+    ],
+    "propDiscCollider": {
+     "ref": "propDiscCollider_R#MeshCollider"
+    },
+    "propStrikeDetector": {
+     "ref": "propDiscCollider_R#PropStrikeDetector"
+    },
+    "propDiskThicknessMin": 0.5,
+    "propDiskThicknessMax": 1.5,
+    "momentOfInertia": 1200,
+    "bladeLength": 3.68,
+    "hubRadius": 0.47,
+    "bladeEfficiency": 0.2,
+    "bladeDrag": 0.007,
+    "bladeStrength": 15000,
+    "propStrikeTolerance": 0.75,
+    "rpmLimit": 560,
+    "nominalPower": 1700000.0,
+    "bladeMinPitch": -7,
+    "bladeMaxPitch": 62,
+    "targetAOA": 7,
+    "pitchRate": 25,
+    "reversePitchBraking": -1.5,
+    "pitchPIDFactors": [
+     6,
+     0.001,
+     0.3
+    ],
+    "differentialControlFactors": [
+     0,
+     0,
+     0.22
+    ],
+    "featherIfPowerLost": false,
+    "propAudio": {
+     "ref": "hub_visible_R#AudioSource"
+    },
+    "interiorSound": {
+     "asset": "sound/qs46_rotor_prop_int_loop.wav"
+    },
+    "exteriorSound": {
+     "asset": "sound/qs46_rotor_prop_ext_loop.wav"
+    },
+    "volumeBase": 0.4,
+    "pitchBase": 0,
+    "rpmModifyVolume": 0.2,
+    "angleModifyVolume": 0.055,
+    "rpmModifyPitch": 1,
+    "angleModifyPitch": 0.02,
+    "propBlurLightsMaterial": null,
+    "hubFriction": 2000,
+    "propTorqueLimit": 32000
+   }
+  }
+ ],
+ "visuals": {
+  "materials": {
+   "skin": {
+    "kind": "skin",
+    "textures": {
+     "_Basecolor": "art/qs46_skin_A1_b.png",
+     "_Normal": "art/qs46_skin_n.png",
+     "_Metallic": "art/qs46_skin_m.png",
+     "_AO": "art/qs46_skin_ao.png",
+     "_BasecolorDmg": "art/qs46_skin_dmg_b.png",
+     "_NormalDmg": "art/qs46_skin_dmg_n.png"
+    }
+   },
+   "jet_mechanical": "stock:jet_mechanical",
+   "aircraft_structure": "stock:aircraft_structure",
+   "chrome": "stock:chrome",
+   "tire": {
+    "kind": "lit",
+    "textures": {
+     "_BaseMap": "art/qs46_gear_b.png",
+     "_BumpMap": "art/qs46_gear_n.png",
+     "_MetallicGlossMap": "art/qs46_gear_m.png",
+     "_OcclusionMap": "art/qs46_gear_ao.png"
+    },
+    "floats": {
+     "_Metallic": 1,
+     "_Smoothness": 1
+    },
+    "colors": {
+     "_BaseColor": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "lamp": "stock:gearLight",
+   "black": {
+    "kind": "lit",
+    "floats": {
+     "_Metallic": 0,
+     "_Smoothness": 0.05
+    },
+    "colors": {
+     "_BaseColor": [
+      0.012,
+      0.012,
+      0.013,
+      1
+     ]
+    }
+   },
+   "steel": {
+    "kind": "lit",
+    "floats": {
+     "_Metallic": 0.85,
+     "_Smoothness": 0.52
+    },
+    "colors": {
+     "_BaseColor": [
+      0.4,
+      0.39,
+      0.37,
+      1
+     ]
+    }
+   },
+   "hot": {
+    "kind": "lit",
+    "textures": {
+     "_BaseMap": "art/qs46_hot_b.png",
+     "_BumpMap": "art/qs46_hot_n.png",
+     "_MetallicGlossMap": "art/qs46_hot_m.png",
+     "_OcclusionMap": "art/qs46_hot_ao.png"
+    },
+    "floats": {
+     "_Metallic": 1,
+     "_Smoothness": 1
+    },
+    "colors": {
+     "_BaseColor": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "glass": {
+    "kind": "lit",
+    "floats": {
+     "_Metallic": 0.5,
+     "_Smoothness": 0.86
+    },
+    "colors": {
+     "_BaseColor": [
+      0.15,
+      0.27,
+      0.255,
+      1
+     ]
+    }
+   },
+   "primer": {
+    "kind": "lit",
+    "floats": {
+     "_Metallic": 0,
+     "_Smoothness": 0.35
+    },
+    "colors": {
+     "_BaseColor": [
+      0.3,
+      0.33,
+      0.25,
+      1
+     ]
+    }
+   },
+   "gear": {
+    "kind": "lit",
+    "textures": {
+     "_BaseMap": "art/qs46_gear_b.png",
+     "_BumpMap": "art/qs46_gear_n.png",
+     "_MetallicGlossMap": "art/qs46_gear_m.png",
+     "_OcclusionMap": "art/qs46_gear_ao.png"
+    },
+    "floats": {
+     "_Metallic": 1,
+     "_Smoothness": 1
+    },
+    "colors": {
+     "_BaseColor": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "blade": {
+    "kind": "lit",
+    "textures": {
+     "_BaseMap": "art/qs46_blade_b.png",
+     "_BumpMap": "art/qs46_blade_n.png",
+     "_MetallicGlossMap": "art/qs46_blade_m.png",
+     "_OcclusionMap": "art/qs46_blade_ao.png"
+    },
+    "floats": {
+     "_Metallic": 1,
+     "_Smoothness": 1
+    },
+    "colors": {
+     "_BaseColor": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "nav": {
+    "kind": "lit",
+    "floats": {
+     "_Metallic": 0,
+     "_Smoothness": 0.7
+    },
+    "colors": {
+     "_BaseColor": [
+      0.6,
+      0.6,
+      0.6,
+      1
+     ]
+    }
+   },
+   "blade_blur": {
+    "kind": "blur",
+    "doubleSided": false,
+    "textures": {
+     "_BaseMap": "art/qs46_blur_b.png"
+    },
+    "colors": {
+     "_BaseColor": [
+      1,
+      1,
+      1,
+      1
+     ]
+    },
+    "floats": {
+     "_Smoothness": 0.35
+    }
+   },
+   "metal": {
+    "kind": "lit",
+    "textures": {
+     "_BaseMap": "art/qs46_gear_b.png",
+     "_BumpMap": "art/qs46_gear_n.png",
+     "_MetallicGlossMap": "art/qs46_gear_m.png",
+     "_OcclusionMap": "art/qs46_gear_ao.png"
+    },
+    "floats": {
+     "_Metallic": 1,
+     "_Smoothness": 1
+    },
+    "colors": {
+     "_BaseColor": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "strip": {
+    "kind": "lit",
+    "colors": {
+     "_BaseColor": [
+      0.36,
+      0.45,
+      0.31,
+      1
+     ]
+    },
+    "floats": {
+     "_Smoothness": 0.35,
+     "_Metallic": 0
+    }
+   },
+   "bay": {
+    "kind": "lit",
+    "textures": {
+     "_BaseMap": "art/qs46_bay_b.png",
+     "_BumpMap": "art/qs46_bay_n.png",
+     "_MetallicGlossMap": "art/qs46_bay_m.png",
+     "_OcclusionMap": "art/qs46_bay_ao.png"
+    },
+    "floats": {
+     "_Metallic": 1,
+     "_Smoothness": 1
+    },
+    "colors": {
+     "_BaseColor": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "liveries": [
+   {
+    "name": "Matte Gray",
+    "faction": "Boscali",
+    "texture": "art/qs46_skin_A1_b.png",
+    "fineColor": true
+   },
+   {
+    "name": "Matte Black",
+    "faction": "Primeva",
+    "texture": "art/qs46_skin_A2_b.png",
+    "fineColor": true,
+    "metallic": "art/qs46_skin_A2_m.png"
+   },
+   {
+    "name": "Warm Gray",
+    "faction": "Boscali",
+    "texture": "art/qs46_skin_B_b.png",
+    "fineColor": true
+   },
+   {
+    "name": "Warm Gray",
+    "faction": "Primeva",
+    "texture": "art/qs46_skin_B_b.png",
+    "fineColor": true
+   },
+   {
+    "name": "Arctic White",
+    "faction": "Boscali",
+    "texture": "art/qs46_skin_C_b.png",
+    "fineColor": true,
+    "onlyByChoice": true
+   },
+   {
+    "name": "Arctic White",
+    "faction": "Primeva",
+    "texture": "art/qs46_skin_C_b.png",
+    "fineColor": true,
+    "onlyByChoice": true
+   }
+  ],
+  "lod": {
+   "both": [
+    "bladeMesh1_L",
+    "bladeMesh1_R",
+    "bladeMesh2_L",
+    "bladeMesh2_R",
+    "bladeMesh3_L",
+    "bladeMesh3_R",
+    "lamp_bar_L",
+    "lamp_bar_R",
+    "lamp_nose",
+    "taillight",
+    "slime_nose_L",
+    "slime_nose_R",
+    "slime_tail_L",
+    "slime_tail_R",
+    "slime_fin_L",
+    "slime_fin_R",
+    "pylon_root_L",
+    "pylon_root_R"
+   ]
+  }
+ },
+ "mod": {
+  "hangars": [
+   "Helipad__Helipad",
+   "revetment1__revetment1",
+   "AssaultCarrier1__hangar_M",
+   "AssaultCarrier1__hangar_R2",
+   "AssaultCarrier1__hangar_R3",
+   "FleetCarrier1__hangar_R2",
+   "FleetCarrier1__hangar_R3",
+   "Destroyer1__Hull_hangarFloor"
+  ]
+ },
+ "lights": [
+  {
+   "node": "nav_L",
+   "lit": "navlight_L",
+   "unlit": "light_red_off",
+   "light": {
+    "color": [
+     1,
+     0.028,
+     0.012
+    ],
+    "intensity": 2.5,
+    "range": 3.5,
+    "spot": 179,
+    "inner": 100,
+    "aim": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "glow": "lights_red_nav",
+   "glowSize": 0.01
+  },
+  {
+   "node": "nav_R",
+   "lit": "navlight_R",
+   "unlit": "light_green_off",
+   "light": {
+    "color": [
+     0.17,
+     1,
+     0.012
+    ],
+    "intensity": 2.5,
+    "range": 3.5,
+    "spot": 179,
+    "inner": 100,
+    "aim": [
+     1,
+     0,
+     0
+    ]
+   },
+   "glow": "lights_green_nav",
+   "glowSize": 0.01
+  },
+  {
+   "node": "slime_nose_L",
+   "lit": "slimelight_on"
+  },
+  {
+   "node": "slime_nose_R",
+   "lit": "slimelight_on"
+  },
+  {
+   "node": "slime_tail_L",
+   "lit": "slimelight_on"
+  },
+  {
+   "node": "slime_tail_R",
+   "lit": "slimelight_on"
+  },
+  {
+   "node": "slime_fin_L",
+   "lit": "slimelight_on"
+  },
+  {
+   "node": "slime_fin_R",
+   "lit": "slimelight_on"
+  }
+ ],
+ "weapons": {
+  "doors": {
+   "leaf_L": {
+    "angle": -85,
+    "openSpeed": 2.2,
+    "closeSpeed": 1.5
+   },
+   "leaf_R": {
+    "angle": 85,
+    "openSpeed": 2.2,
+    "closeSpeed": 1.5
+   },
+   "sill_L": {
+    "angle": 100,
+    "openSpeed": 5,
+    "closeSpeed": 0.7
+   },
+   "sill_R": {
+    "angle": -100,
+    "openSpeed": 5,
+    "closeSpeed": 0.7
+   },
+   "noseArm": {
+    "angle": -90,
+    "openSpeed": 3,
+    "closeSpeed": 1.5
+   },
+   "noseDoor": {
+    "angle": 88.5,
+    "openSpeed": 3,
+    "closeSpeed": 1.5
+   }
+  },
+  "sets": [
+   {
+    "name": "Nose Tubes",
+    "sockets": [
+     "hp_nose"
+    ],
+    "options": [
+     "qs46_quad_vls12"
+    ],
+    "default": "qs46_quad_vls12",
+    "doors": [
+     "noseArm",
+     "noseDoor"
+    ],
+    "doorTime": 2.0
+   },
+   {
+    "name": "Inner Bay Racks",
+    "sockets": [
+     "hp_in_R",
+     "hp_in_L"
+    ],
+    "pylons": [
+     "pylon_in_R",
+     "pylon_in_L"
+    ],
+    "options": [
+     "AAM3_double_internal",
+     "IRMS1_internalx2",
+     "bomb_125_internalx2",
+     "bomb_250_glide_internal",
+     "bomb_250_internal"
+    ],
+    "default": "AAM3_double_internal",
+    "doors": [
+     "leaf_R",
+     "sill_R",
+     "leaf_L",
+     "sill_L"
+    ],
+    "doorTime": 2.5,
+    "precludes": [
+     3,
+     4,
+     6,
+     7
+    ]
+   },
+   {
+    "name": "Outer Bay Racks",
+    "sockets": [
+     "hp_out_R",
+     "hp_out_L"
+    ],
+    "pylons": [
+     "pylon_out_R",
+     "pylon_out_L"
+    ],
+    "options": [
+     "AGM1_quad_internal",
+     "AGM2_internalx4",
+     "IRMS1_internalx2",
+     "bomb_250_internal",
+     "AGM_heavy_internal",
+     "AAM1_single_internal",
+     "AAM3_double_internal",
+     "bomb_250_glide_internal"
+    ],
+    "default": "AGM1_quad_internal",
+    "doors": [
+     "leaf_R",
+     "sill_R",
+     "leaf_L",
+     "sill_L"
+    ],
+    "doorTime": 2.5,
+    "precludes": [
+     3,
+     4,
+     6,
+     7
+    ]
+   },
+   {
+    "name": "Left Bay Cargo",
+    "sockets": [
+     "hp_cargo_L"
+    ],
+    "options": [
+     "qs46_crate_hold"
+    ],
+    "index": 5,
+    "doors": [
+     "leaf_L",
+     "sill_L"
+    ],
+    "doorTime": 2.5,
+    "cargo": {
+     "size": [
+      2.7,
+      0.7,
+      0.54
+     ],
+     "massLimit": 500
+    },
+    "precludes": [
+     6
+    ]
+   },
+   {
+    "name": "Right Bay Cargo",
+    "sockets": [
+     "hp_cargo_R"
+    ],
+    "options": [
+     "qs46_crate_hold"
+    ],
+    "index": 7,
+    "doors": [
+     "leaf_R",
+     "sill_R"
+    ],
+    "doorTime": 2.5,
+    "cargo": {
+     "size": [
+      2.7,
+      0.7,
+      0.54
+     ],
+     "massLimit": 500
+    },
+    "precludes": [
+     6
+    ]
+   },
+   {
+    "name": "Sling",
+    "sockets": [
+     "hp_sling"
+    ],
+    "options": [
+     "CargoHook"
+    ],
+    "index": 6
+   },
+   {
+    "name": "Combined Bay",
+    "sockets": [
+     "hp_combined"
+    ],
+    "options": [
+     "mod:qs46_gun50x2_mount.asset",
+     "mod:qs46_strip21_mount.asset"
+    ],
+    "index": 8,
+    "precludes": [
+     1,
+     2,
+     3,
+     4,
+     7
+    ]
+   },
+   {
+    "name": "Heavy Bay Racks",
+    "sockets": [
+     "hp_mid_R",
+     "hp_mid_L"
+    ],
+    "pylons": [
+     "pylon_mid_R",
+     "pylon_mid_L"
+    ],
+    "options": [
+     "AAM1_double_internal",
+     "AAM3_triple_internal_flat",
+     "AGM_heavy_internalx2",
+     "bomb_250_glide_internalx2",
+     "bomb_250_internalx2",
+     "bomb_250_internalx3",
+     "bomb_500_internal",
+     "bomb_500_internalx2"
+    ],
+    "index": 1,
+    "doors": [
+     "leaf_R",
+     "sill_R",
+     "leaf_L",
+     "sill_L"
+    ],
+    "doorTime": 2.5,
+    "precludes": [
+     3,
+     4,
+     6
+    ]
+   },
+   {
+    "name": "Wing Pylons",
+    "sockets": [
+     "hp_root_R",
+     "hp_root_L"
+    ],
+    "pylons": [
+     "pylon_root_R",
+     "pylon_root_L"
+    ],
+    "options": [
+     "gun_20mm_pod",
+     "gun_12.7mm_pod",
+     "RocketPod1_single",
+     "AAM3_single",
+     "AAM1_single",
+     "bomb_250_single",
+     "bomb_250_glide_single",
+     "bomb_glide1_single"
+    ],
+    "index": -1
+   }
+  ],
+  "standardLoadouts": [
+   {
+    "name": "Escort",
+    "weapons": [
+     "qs46_quad_vls12",
+     "AAM3_double_internal",
+     "AGM1_quad_internal",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "name": "Interception",
+    "weapons": [
+     "qs46_quad_vls12",
+     "AAM3_double_internal",
+     "IRMS1_internalx2",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "name": "Anti-Armor",
+    "weapons": [
+     "qs46_quad_vls12",
+     "IRMS1_internalx2",
+     "AGM_heavy_internal",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "name": "Bombing",
+    "weapons": [
+     "qs46_quad_vls12",
+     "bomb_125_internalx2",
+     "bomb_250_internal",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "name": "Medium Range",
+    "weapons": [
+     "qs46_quad_vls12",
+     "IRMS1_internalx2",
+     "AAM1_single_internal",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "name": "Gunship",
+    "weapons": [
+     "qs46_quad_vls12",
+     null,
+     null,
+     null,
+     null,
+     null,
+     "mod:qs46_gun50x2_mount.asset",
+     null,
+     "AAM3_single"
+    ]
+   },
+   {
+    "name": "Strip Launcher",
+    "weapons": [
+     "qs46_quad_vls12",
+     null,
+     null,
+     null,
+     null,
+     null,
+     "mod:qs46_strip21_mount.asset",
+     null,
+     null
+    ]
+   },
+   {
+    "name": "Glide Bombs",
+    "weapons": [
+     "qs46_quad_vls12",
+     "AAM3_double_internal",
+     "bomb_250_glide_internal",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "name": "Heavy Strike",
+    "weapons": [
+     "qs46_quad_vls12",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "bomb_500_internal",
+     "AAM3_single"
+    ]
+   }
+  ]
+ }
+}

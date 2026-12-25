@@ -1,0 +1,497 @@
+{
+ "schemaVersion": 1,
+ "kind": "missile",
+ "id": "qs46_quad",
+ "like": "SAM_IR1",
+ "//": "Game values only. Compared with the game's own missiles one by one in art/quad/VALUES.md",
+ "identity": {
+  "unitName": "Interceptor Quadcopter",
+  "shortName": "QUAD",
+  "bogeyName": "Quad",
+  "value": 0.03,
+  "radarSize": 0.005,
+  "visibleRange": 1000,
+  "description": "Small quadcopter that is launched vertically and unfolds its rotors in flight. Light and very agile, it strikes missiles, drones and helicopters directly at a range up to 5km. Can only be launched below 550km/h.",
+  "roleIdentity": {
+   "antiSurface": 0,
+   "antiAir": 0.4,
+   "antiMissile": 0.6
+  }
+ },
+ "flight": {
+  "mass": 8,
+  "finArea": 0.08,
+  "torque": 30,
+  "gLimit": 12,
+  "maxTurnRate": 240,
+  "pid": [
+   1,
+   0,
+   0.05
+  ],
+  "drag": [
+   [
+    0,
+    0.35
+   ],
+   [
+    1.0,
+    1.2
+   ]
+  ],
+  "armor": {
+   "pierceArmor": 1,
+   "blastArmor": 1,
+   "fireArmor": 0.25,
+   "pierceTolerance": 0,
+   "blastTolerance": 0,
+   "fireTolerance": 0.05
+  }
+ },
+ "motors": [
+  {
+   "thrust": 300,
+   "burnTime": 0.5,
+   "fuel": 0.01,
+   "topSpeed": 175,
+   "infrared": 0.1,
+   "effects": null
+  },
+  {
+   "thrust": 900,
+   "burnTime": 1.5,
+   "fuel": 0.01,
+   "topSpeed": 175,
+   "infrared": 0.1,
+   "effects": null
+  },
+  {
+   "thrust": 460,
+   "burnTime": 30,
+   "fuel": 0.03,
+   "topSpeed": 175,
+   "infrared": 0.1,
+   "effects": null
+  }
+ ],
+ "seeker": {
+  "fields": {
+   "guidanceDelay": 0.15,
+   "tangibleDelay": 0.25
+  }
+ },
+ "warhead": {
+  "yield": 0.2,
+  "pierce": 300,
+  "impactFuse": true,
+  "impactFuseDelay": 0
+ },
+ "fins": {
+  "arm_1": {
+   "fold": [
+    -90,
+    0,
+    0
+   ],
+   "speed": 1.5
+  },
+  "arm_2": {
+   "fold": [
+    -90,
+    0,
+    0
+   ],
+   "speed": 1.5
+  },
+  "arm_3": {
+   "fold": [
+    -90,
+    0,
+    0
+   ],
+   "speed": 1.5
+  },
+  "arm_4": {
+   "fold": [
+    -90,
+    0,
+    0
+   ],
+   "speed": 1.5
+  }
+ },
+ "weapon": {
+  "pK": 0.5,
+  "fireInterval": 0.5,
+  "iconStowed": true, "iconStroke": 7.5,
+  "effectiveness": {
+   "antiSurface": 0,
+   "antiAir": 0.5,
+   "antiMissile": 0.6
+  },
+  "target": {
+   "lineOfSight": true,
+   "minRange": 100,
+   "maxRange": 5000,
+   "maxSpeed": 400,
+   "maxAltitude": 10000,
+   "minIR": 0.05,
+   "minAlignment": 360
+  },
+  "fields": {
+   "visibilityWhenFired": 1000
+  }
+ },
+ "mounts": [
+  {
+   "name": "qs46_quad_vls12",
+   "internal": true,
+   "rack": "tubefeet",
+   "rackLod1": "tubefeet_far",
+   "gearSafety": false,
+   "groundSafety": true,
+   "description": "Twelve upright tubes in the nose. Launch below 550km/h.",
+   "tubes": {
+    "at": [
+     [
+      -0.215,
+      -0.375
+     ],
+     [
+      0.215,
+      0.125
+     ],
+     [
+      -0.215,
+      -0.125
+     ],
+     [
+      0.215,
+      0.375
+     ],
+     [
+      0.0,
+      -0.125
+     ],
+     [
+      -0.215,
+      0.375
+     ],
+     [
+      0.215,
+      -0.375
+     ],
+     [
+      -0.215,
+      0.125
+     ],
+     [
+      0.215,
+      -0.125
+     ],
+     [
+      0.0,
+      0.375
+     ],
+     [
+      0.0,
+      -0.375
+     ],
+     [
+      0.0,
+      0.125
+     ]
+    ],
+    "deep": 1,
+    "front": -0.3118,
+    "release": 0.5632,
+    "bore": 0.183,
+    "rise": 0.2998
+   },
+   "rail": {
+    "direction": "Forward",
+    "speed": 12,
+    "delay": 0.5
+   }
+  }
+ ],
+ "extraNodes": [
+  {
+   "name": "disc_1",
+   "parent": "arm_1",
+   "position": [
+    0,
+    0.2,
+    0.0205
+   ]
+  },
+  {
+   "name": "disc_2",
+   "parent": "arm_2",
+   "position": [
+    0,
+    0.2,
+    0.0205
+   ]
+  },
+  {
+   "name": "disc_3",
+   "parent": "arm_3",
+   "position": [
+    0,
+    0.2,
+    0.0205
+   ]
+  },
+  {
+   "name": "disc_4",
+   "parent": "arm_4",
+   "position": [
+    0,
+    0.2,
+    0.0205
+   ]
+  }
+ ],
+ "extraComponents": [
+  {
+   "node": "disc_1",
+   "type": "MeshFilter",
+   "fields": {
+    "m_Mesh": {
+     "asset": "qs46_quad/qs46_quad_blurdisc.asset"
+    }
+   }
+  },
+  {
+   "node": "disc_1",
+   "type": "MeshRenderer",
+   "fields": {
+    "m_Enabled": true,
+    "m_Materials": [
+     {
+      "asset": "qs46_quad/qs46_quad_blur.mat"
+     }
+    ],
+    "m_CastShadows": 0,
+    "m_ReceiveShadows": 0
+   }
+  },
+  {
+   "node": "disc_2",
+   "type": "MeshFilter",
+   "fields": {
+    "m_Mesh": {
+     "asset": "qs46_quad/qs46_quad_blurdisc.asset"
+    }
+   }
+  },
+  {
+   "node": "disc_2",
+   "type": "MeshRenderer",
+   "fields": {
+    "m_Enabled": true,
+    "m_Materials": [
+     {
+      "asset": "qs46_quad/qs46_quad_blur.mat"
+     }
+    ],
+    "m_CastShadows": 0,
+    "m_ReceiveShadows": 0
+   }
+  },
+  {
+   "node": "disc_3",
+   "type": "MeshFilter",
+   "fields": {
+    "m_Mesh": {
+     "asset": "qs46_quad/qs46_quad_blurdisc.asset"
+    }
+   }
+  },
+  {
+   "node": "disc_3",
+   "type": "MeshRenderer",
+   "fields": {
+    "m_Enabled": true,
+    "m_Materials": [
+     {
+      "asset": "qs46_quad/qs46_quad_blur.mat"
+     }
+    ],
+    "m_CastShadows": 0,
+    "m_ReceiveShadows": 0
+   }
+  },
+  {
+   "node": "disc_4",
+   "type": "MeshFilter",
+   "fields": {
+    "m_Mesh": {
+     "asset": "qs46_quad/qs46_quad_blurdisc.asset"
+    }
+   }
+  },
+  {
+   "node": "disc_4",
+   "type": "MeshRenderer",
+   "fields": {
+    "m_Enabled": true,
+    "m_Materials": [
+     {
+      "asset": "qs46_quad/qs46_quad_blur.mat"
+     }
+    ],
+    "m_CastShadows": 0,
+    "m_ReceiveShadows": 0
+   }
+  }
+ ],
+ "overrides": {
+  "rotor_1#MeshRenderer": {
+   "m_Enabled": false
+  },
+  "rotor_2#MeshRenderer": {
+   "m_Enabled": false
+  },
+  "rotor_3#MeshRenderer": {
+   "m_Enabled": false
+  },
+  "rotor_4#MeshRenderer": {
+   "m_Enabled": false
+  },
+  "qs46_quad#LODGroup": {
+   "m_LODs[0].renderers": [
+    {
+     "renderer": {
+      "ref": "qs46_quad#MeshRenderer"
+     }
+    },
+    {
+     "renderer": {
+      "ref": "arm_1#MeshRenderer"
+     }
+    },
+    {
+     "renderer": {
+      "ref": "arm_2#MeshRenderer"
+     }
+    },
+    {
+     "renderer": {
+      "ref": "arm_3#MeshRenderer"
+     }
+    },
+    {
+     "renderer": {
+      "ref": "arm_4#MeshRenderer"
+     }
+    },
+    {
+     "renderer": {
+      "ref": "disc_1#MeshRenderer"
+     }
+    },
+    {
+     "renderer": {
+      "ref": "disc_2#MeshRenderer"
+     }
+    },
+    {
+     "renderer": {
+      "ref": "disc_3#MeshRenderer"
+     }
+    },
+    {
+     "renderer": {
+      "ref": "disc_4#MeshRenderer"
+     }
+    }
+   ],
+   "m_LODs[1].renderers": [
+    {
+     "renderer": {
+      "ref": "qs46_quad:lod1#MeshRenderer"
+     }
+    },
+    {
+     "renderer": {
+      "ref": "arm_1#MeshRenderer"
+     }
+    },
+    {
+     "renderer": {
+      "ref": "arm_2#MeshRenderer"
+     }
+    },
+    {
+     "renderer": {
+      "ref": "arm_3#MeshRenderer"
+     }
+    },
+    {
+     "renderer": {
+      "ref": "arm_4#MeshRenderer"
+     }
+    },
+    {
+     "renderer": {
+      "ref": "disc_1#MeshRenderer"
+     }
+    },
+    {
+     "renderer": {
+      "ref": "disc_2#MeshRenderer"
+     }
+    },
+    {
+     "renderer": {
+      "ref": "disc_3#MeshRenderer"
+     }
+    },
+    {
+     "renderer": {
+      "ref": "disc_4#MeshRenderer"
+     }
+    }
+   ]
+  },
+  "qs46_quad#AudioSource": {
+   "m_audioClip": {
+    "stock": "AudioClip/casplane_prop"
+   }
+  },
+  "qs46_quad#Missile": {
+   "basePitch": 1.5,
+   "pitchRange": 0.5,
+   "maxPitchSpeed": 150
+  }
+ },
+ "visuals": {
+  "materials": {
+   "quad": {
+    "kind": "lit",
+    "textures": {
+     "_BaseMap": "art/qs46_quad_b.png",
+     "_BumpMap": "art/qs46_quad_n.png",
+     "_MetallicGlossMap": "art/qs46_quad_m.png"
+    },
+    "floats": {
+     "_Smoothness": 1,
+     "_Metallic": 1
+    }
+   },
+   "blur": {
+    "kind": "blur",
+    "textures": {
+     "_BaseMap": "art/qs46_quad_blur.png"
+    },
+    "floats": {
+     "_Smoothness": 0.2
+    },
+    "doubleSided": true
+   }
+  },
+  "textureSize": 512
+ }
+}

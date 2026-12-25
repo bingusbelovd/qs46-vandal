@@ -1,0 +1,44 @@
+{
+ "schemaVersion": 1,
+ "kind": "container",
+ "id": "qs46_crate",
+ "like": "MunitionsPallet2",
+ "//": "1.25 along the hull x 0.68 high x 0.50 m deep; two stand side by side in one side bay of the QS-46. Its size below leaves a gap between them",
+ "identity": {
+  "unitName": "Light Supply Crate",
+  "description": "Allows weapon rearmament for ground vehicles and aircraft within 100m. Holds 250kg of ammunition. Small enough for the side bays of the QS-46. Avoid subjecting the crate to large impact forces, as it may detonate.",
+  "value": 0.05
+ },
+ "size": [
+  1.28,
+  0.69,
+  0.52
+ ],
+ "mass": 250,
+ "effects": {
+  "explosion_1000kg": "explosion_100kg"
+ },
+ "mount": {
+  "name": "qs46_crate_hold",
+  "title": "Side Bay Cargo",
+  "costPerUnit": 0.33,
+  "description": "Holds two Light Supply Crates. They leave to the side: rotors only, below 60 m/s. Above 5m on a parachute."
+ },
+ "visuals": {
+  "materials": {
+   "crate": {
+    "kind": "lit",
+    "textures": {
+     "_BaseMap": "art/qs46_crate_b.png",
+     "_BumpMap": "art/qs46_crate_n.png",
+     "_MetallicGlossMap": "art/qs46_crate_m.png"
+    },
+    "floats": {
+     "_Smoothness": 1,
+     "_Metallic": 1
+    }
+   }
+  },
+  "textureSize": 1024
+ }
+}
