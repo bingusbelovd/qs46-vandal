@@ -31,3 +31,7 @@ The source code of this version is in [source/](source/), with build instruction
 - Lower heat signature, so flares work better
 - The Quad Interceptor is now called Interceptor Quadcopter
 - Fixed: the throttle readout says AIRBRAKE while the air brakes are open
+
+## License
+
+[MIT](LICENSE)
