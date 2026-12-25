@@ -22,21 +22,9 @@ Controls, weapons and cargo are in [MANUAL.txt](MANUAL.txt).
 
 The source code of this version is in [source/](source/), with build instructions.
 
-## New in 1.4.1
+## Changes
 
-- The C-75's Forward Drop Bays stay free with a Vandal aboard: GX-5 power modules for its laser and AESA radar, two Q-4D or bombs
-
-## New in 1.4.0
-
-- Launch it from the C-75 Mercator: folded in the cargo bay, out of the ramp in flight, flown by the AI. Eight loads to choose from
-- 30 million instead of 55, Rank 1 instead of 3. The radar reaches 35 km instead of 40
-- Interceptor Quadcopters now stop missiles coming from the side while you fly fast, and burst right at their target
-- Twin 50 mm guns are far steadier at long range
-- AAM-29 Scythe on the wing root pylons
-- The flight view shows the airframe
-- Fixed: braking hard while rolling backwards could tip the aircraft on its tail and break it
-
-All changes and known limits are in [CHANGELOG.md](CHANGELOG.md).
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
