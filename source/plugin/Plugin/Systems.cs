@@ -41,7 +41,7 @@ namespace QS46Vandal
     /// <summary>The borrowed instruments warn of overspeed at the limit of a slow tiltwing; here the limit is this aircraft's own.</summary>
     internal static class SpeedLimits
     {
-        public static float Overspeed = 385f;                       // m/s, 1.05 x top speed at height
+        public static float Overspeed = 236f;                       // m/s, 850 km/h: a good third over level top speed, only a dive gets there
 
         [HarmonyPatch(typeof(SpeedGauge), nameof(SpeedGauge.Initialize))]
         private static class Flat

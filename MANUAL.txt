@@ -11,15 +11,21 @@ FLYING IT (keys as in the game's own settings)
   Custom Axis 1 up / down (default: arrow up / down) = one step per tap:
      HOVER  -> up ->  AEROPLANE (nacelles forward)  -> up ->  JET (blades stop and fold)
      and back the same way with down.
-  HOLD the key instead of tapping it and the nacelles turn as long as you hold it. Let go and they stay at that angle.
-     The next tap gives the tilt back to the automatic; with the nacelles fully forward, a tap up goes on to the jets.
-     Backwards they go 20 degrees past upright, below about 110 km/h: to brake, to fly backwards or to roll back on the deck. A long pull rests at upright for a moment first.
-     On the ground too: up to 45 degrees for a rolling take-off. Near the ground they stop at 45 degrees (blades), with the gear down at 75, and at speed they do not go
-     all the way back: slow down first. Auto hover and jet mode always use the automatic. A lever or slider on Custom Axis 1 sets the angle directly; if it has a centre, that is upright.
-  With flight assist on, the change to jet and back happens by itself when speed and throttle allow it.
+     In HOVER and AEROPLANE the nacelles then find their angle by themselves. They lean back whenever the aircraft would sink otherwise; a loaded one needs about half throttle or more to stay up.
+     A tap down to HOVER means "slow down": the nacelles brake until you are slow, whatever the throttle does. Point the nose down to keep going, tap up to fly on.
+  HOLD the key instead and you tilt by hand: the nacelles turn as long as you hold it and stay exactly where you let go, from 20 degrees back to fully forward.
+     Nothing holds you back: any angle at any speed and height, gear up or down. Too much tilt at the wrong moment is your crash to have.
+     Tilting back is your brake. From fast flight it pushes the nose up and climbs: close the throttle and hold the nose down with the stick.
+     A long hold rests at upright for a moment, from both sides: let go there to hover.
+     By hand a short press moves them 5 degrees. Fully forward, a short press up starts the jets.
+     Press flight assist and the automatic has the tilt again (flight assist itself stays on). Auto hover and the jets take it too.
+     A lever or slider on Custom Axis 1 sets the angle directly; if it has a centre, that is upright.
+     On the wheels they go forward to 45 degrees, for a rolling take-off. In the air, fully forward, the blades reach below the wheels: tilt back before you touch down.
+  With flight assist on, the change to jet and back happens by itself when speed and throttle allow it, and lowering the gear below 360 km/h slows you down for the hover.
   A tap always wins over the automatic change: it waits until your flight fits again.
   Hold flight assist = auto hover (below 60 m/s; needs rotors, not jets).
   Going back to rotors needs less than 130 m/s; the screen says "SLOW TO ..." until then. Throttle fully closed opens the air brakes.
+  Top speed is about 650 km/h in level flight. In a dive it gets faster, but never supersonic.
   The jet step is refused with the gear down, with a damaged rotor or a dead engine, and while too slow to fly on the wing alone.
 
 FOLDING THE WINGS
@@ -77,7 +83,7 @@ LAUNCH FROM THE C-75 MERCATOR
      Standing still near an ammunition truck, a munitions container or an ammunition store, the C-75 loads a new one by itself, for the full price (31 to 34 million). Pallets are too small.
   The Vandal spreads its wings in under two seconds, lights its jets and fights by itself.
      It waits about three minutes for new targets, then flies to the nearest landing pad or deck of your side and lands.
-     The Escort stays with the C-75 while its fuel lasts and attacks only what comes within 10 km of it. It waits at most 6 km above the ground.
+     The Escort stays with the C-75 while its fuel lasts and attacks only what comes within 10 km of it. It waits at most 6 km above the ground. A C-75 faster than about 600 km/h leaves it behind.
      Like you it can fire its Interceptor Quadcopters only below 550 km/h, so right after the drop and in a fast chase it cannot use them.
      Slower than that it does not answer every missile either: do not count on it to protect itself.
      If there is no pad within range, or if a rotor is damaged, it destroys itself away from friends. A Vandal that lands goes to your side's stock; you do not get the money back.
@@ -90,6 +96,11 @@ GOOD TO KNOW
   AI pilots fly only Vandals dropped from a C-75. Everywhere else it is for players.
 
 CHANGES
+  1.5.0  Tilt by hand is free now: any angle at any speed and height, 20 degrees back to fully forward. Before, the aircraft refused to tilt back until it was slow.
+         By hand a short press moves the nacelles 5 degrees instead of switching to the automatic. Flight assist gives the tilt back to the automatic.
+         The rotors no longer stall and stop when they are tilted back in fast air, and the flight computer holds the nose better while you brake with them.
+         The automatic no longer lets the aircraft sink around 200 km/h, and a tap down to HOVER really slows it down.
+         Top speed about 650 km/h instead of about 1,000. It still outruns a Tarantula. It can no longer go supersonic, not even in a dive.
   1.4.1  The C-75 can use its Forward Drop Bays with a Vandal aboard: GX-5 power modules for its laser, Q-4D or bombs. Before, a Vandal shut all its drop bays.
   1.4.0  Launch from the C-75: folded in its cargo bay, out of the ramp, wings open in under two seconds, flown by the AI. Eight weapon packages.
          Now 30 million instead of 55, and Rank 1 instead of 3. To fit the new price the radar now reaches 35 km instead of 40, like the Vagrant's, and the twin 50mm guns cost 0.6 million more. AAM-29 Scythe on the wing root pylons.

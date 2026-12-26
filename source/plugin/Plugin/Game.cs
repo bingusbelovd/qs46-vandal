@@ -19,6 +19,7 @@ namespace QS46Vandal
             PropTorque = Ref<ConstantSpeedProp, float>("propTorqueLimit"), PitchMin = Ref<ConstantSpeedProp, float>("bladeMinPitch"), PitchMax = Ref<ConstantSpeedProp, float>("bladeMaxPitch"),
             PropSpin = Ref<ConstantSpeedProp, float>("angularVelocity"), PropRatio = Ref<ConstantSpeedProp, float>("rpmRatio"), PropRpmLimit = Ref<ConstantSpeedProp, float>("rpmLimit"),
             PropThrust = Ref<ConstantSpeedProp, float>("currentThrust"), PropBite = Ref<ConstantSpeedProp, float>("bladeEfficiency"), PropDrag = Ref<ConstantSpeedProp, float>("bladeDrag");
+        public static readonly AccessTools.FieldRef<ConstantSpeedProp, ForceAndTorque> PropForce = Ref<ConstantSpeedProp, ForceAndTorque>("forceAndTorque");
         public static readonly AccessTools.FieldRef<ConstantSpeedProp, Collider> PropDisc = Ref<ConstantSpeedProp, Collider>("propDiscCollider");
         public static readonly AccessTools.FieldRef<MountedMissile, float> RailDelay = Ref<MountedMissile, float>("railDelay");
         public static readonly AccessTools.FieldRef<Hardpoint, BayDoor[]> HardpointDoors = Ref<Hardpoint, BayDoor[]>("bayDoors");
@@ -34,6 +35,7 @@ namespace QS46Vandal
         // Turbofan, TurbineEngine
         public static readonly AccessTools.FieldRef<Turbofan, ControlInputs> JetInputs = Ref<Turbofan, ControlInputs>("controlInputs");
         public static readonly AccessTools.FieldRef<Turbofan, float> JetThrust = Ref<Turbofan, float>("currentThrust"), JetRpm = Ref<Turbofan, float>("currentRPM");
+        public static readonly AccessTools.FieldRef<Turbofan, AnimationCurve> JetBySpeed = Ref<Turbofan, AnimationCurve>("speedThrust");
         public static readonly AccessTools.FieldRef<TurbineEngine, float> MotorVolume = Ref<TurbineEngine, float>("volume"), MotorHealth = Ref<TurbineEngine, float>("condition");
         // instruments
         public static readonly AccessTools.FieldRef<SpeedGauge, float> SpeedLimit = Ref<SpeedGauge, float>("overspeedThreshold");

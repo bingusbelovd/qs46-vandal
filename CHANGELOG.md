@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+- Tilt by hand is free: any angle at any speed and height, from 20 degrees back to fully forward
+- A short press by hand moves the nacelles 5 degrees; flight assist gives the tilt back to the automatic
+- Rotors no longer stall when tilted back in fast air; the flight computer holds the nose better
+- The automatic no longer lets the aircraft sink around 200 km/h; a tap down to HOVER really slows it down
+- Top speed about 650 km/h, was about 1,000; never supersonic, not even in a dive
+
 ## 1.4.1
 - The C-75's Forward Drop Bays stay usable with a Vandal aboard: GX-5 power modules, Q-4D or bombs
 

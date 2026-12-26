@@ -67,6 +67,11 @@ namespace QS46Vandal
 
         public float Ratio => Game.PropSpin(Prop) * 9.549297f / rpmLimit;
         public float Thrust => Prop.enabled ? Game.PropThrust(Prop) : 0f;
+        /// <summary>All the blades did to the hub in the last step, also across the shaft. N and Nm in the world.</summary>
+        public ForceAndTorque Force => Prop.enabled ? Game.PropForce(Prop) : default;
+        /// <summary>Degrees the blades may stand steeper than the air that meets them, and the share of full speed at which that has shrunk to nothing.</summary>
+        public static float BiteMost = 10f, SpinLeast = 0.88f;
+        public float FullSpin => rpmLimit / 9.549297f;
         public float Spin { get => Game.PropSpin(Prop); set { Game.PropSpin(Prop) = value; Prop.RPM = value * 9.549297f; } }
         public bool CanFold => folds.All(f => f != null) && !Broken;
 
@@ -93,7 +98,12 @@ namespace QS46Vandal
             if (Prop == null || Part == null) return;
             own.pitch = pilot.pitch; own.roll = pilot.roll; own.yaw = pilot.yaw; own.brake = pilot.brake; own.customAxis1 = pilot.customAxis1;
             own.throttle = lever * q.RotorLever;
-            if (Broken) { Friction(q.Braking || q.Stopped); if (q.Stopped && Prop.enabled) Halt(q); return; }
+            if (Broken)
+            {
+                if (!q.Neutral && !q.Stopped) { Game.PitchMin(Prop) = pitchMin; Game.PitchMax(Prop) = pitchMax; }       // what is left of it keeps pulling
+                Friction(q.Braking || q.Stopped); if (q.Stopped && Prop.enabled) Halt(q);
+                return;
+            }
             if (q.Stopped != wasStopped)
             {
                 wasStopped = q.Stopped;
@@ -111,7 +121,12 @@ namespace QS46Vandal
                 if (a.speed < 25f) p = Mathf.MoveTowards(Prop.PropPitch, p, 90f * Time.fixedDeltaTime);      // on deck there is no air to follow: turn them at a visible pace
                 Game.PitchMin(Prop) = Game.PitchMax(Prop) = p;
             }
-            else { Game.PitchMin(Prop) = pitchMin; Game.PitchMax(Prop) = pitchMax; }
+            else
+            {
+                Game.PitchMin(Prop) = pitchMin;
+                // The governor of the game wants a fixed angle to the air and runs the blades up to their stop when it does not get it: turned out of fast air they stalled, one rotor stood still and the aircraft rolled over. So they give way when it slows down, and below SpinLeast the air drives it.
+                Game.PitchMax(Prop) = q.Stage == Stage.Rotor && a.speed > 50f ? Mathf.Clamp(Neutral(a) + Mathf.Clamp((Ratio - SpinLeast) * 100f, -14f, BiteMost), pitchMin, pitchMax) : pitchMax;
+            }
         }
 
         private void Friction(bool brake, float nm = 14000f) => Game.PropFriction(Prop) = brake ? nm : friction;

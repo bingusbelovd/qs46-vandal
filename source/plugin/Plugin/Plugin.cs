@@ -107,6 +107,7 @@ namespace QS46Vandal
             foreach (AircraftDefinition aircraft in ModAssets.Aircraft)
             {
                 aircraft.unitPrefab.AddComponent<AircraftDriver>();
+                if (aircraft.jsonKey == "qs46") aircraft.aircraftInfo.maxSpeed = JetUnit.TopSpeed;
                 if (aircraft.unitPrefab.GetComponent<Runtime.TiltSettings>() != null) { aircraft.unitPrefab.AddComponent<TiltDriver>(); aircraft.unitPrefab.AddComponent<NacelleGauge>(); }
                 aircraft.unitPrefab.AddComponent<ConvertNet>();             // the same place on every machine, before the first aircraft exists
             }

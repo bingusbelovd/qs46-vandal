@@ -11,7 +11,7 @@ namespace QS46Vandal
     /// </summary>
     internal sealed class Laws
     {
-        public static float GLimit = 3f, SlipStrength = 0.1f, SlipFrom = 40f, SlipTo = 60f, HubArm = 0.60f, TrimArm = 0.95f;
+        public static float GLimit = 3f, SlipStrength = 0.1f, SlipFrom = 40f, SlipTo = 60f, HubArm = 0.60f, TrimArm = 1f, StickLeast = 0.5f, TrimS = 0.1f;
         public static Vector3 Direct = new Vector3(3f, 3f, 1.6f), MaxRate = new Vector3(0.7f, 0.8f, 1.2f), P = new Vector3(2f, 0.4f, 0.3f), D = new Vector3(0.03f, 0f, 0.01f);
 
         private Vector3 before, sum;
@@ -19,24 +19,27 @@ namespace QS46Vandal
         private Action<ControlInputs, Aircraft> hover;
         /// <summary>0 = rotor law, 1 = jet law.</summary>
         public float Share { get; private set; }
-        /// <summary>How much of the stick the rotor law needs for good to keep the nose from rising; 1 = all of it.</summary>
-        public float NoseDown => sum.x;
+        private float trim;
 
         /// <summary>As the hub of a helicopter does it: the pull of the rotors gets an arm by the stick. Side by side rotors have no other way to raise or lower the nose in the hover.</summary>
         public void Hub(Conversion c, ControlInputs pilot)
         {
-            if (!c.Craft.LocalSim || c.Seq.Neutral || c.Seq.Stopped) return;
-            float pull = 0f;
+            if (!c.Craft.LocalSim || c.Seq.Stopped) { trim = 0f; return; }
+            float pull = 0f, airborne = Mathf.InverseLerp(0.6f, 5f, c.Craft.radarAlt);           // on the wheels the push across the shaft helps to lift the nose on a rolling start
             Vector3 middle = c.Craft.cockpit is AeroPart main && main.HasSimplePhysics() ? c.Craft.rb.worldCenterOfMass : c.Craft.GetCenterOfMass(), turn = Vector3.zero;
             foreach (RotorUnit r in c.Rotors)
             {
                 if (r.Broken) continue;
                 pull += Mathf.Max(r.Thrust, 0f);
-                turn += Vector3.Cross(r.Prop.transform.position - middle, r.Prop.transform.forward * r.Thrust);
+                ForceAndTorque f = r.Force;
+                Vector3 at = r.Part.xform.position - middle, shaft = r.Prop.transform.forward * r.Thrust;
+                turn += Vector3.Cross(at, shaft) + airborne * (Vector3.Cross(at, f.force - shaft) + f.torque);
             }
-            // The shafts pass over the centre of mass as soon as the nacelles lean: the rotors trim their own pull out, so the stick only has to steer.
-            float trim = Mathf.Clamp(-Vector3.Dot(turn, c.Craft.transform.right), -TrimArm * pull, TrimArm * pull);
-            c.Craft.rb.AddTorque(c.Craft.transform.right * (Mathf.Clamp(pilot.pitch, -1f, 1f) * HubArm * pull + trim));
+            // The shafts pass over the centre of mass as soon as the nacelles lean, and in fast air the blades push back across the shaft: the rotors trim all of it out, so the stick only has to steer.
+            // In fast air both hold at least as much as at a pull of some of the weight: with the lever low the rotors pull nothing, and just then the pilot brakes with them.
+            float air = c.Craft.GetMass() * 9.81f * Mathf.InverseLerp(15f, 40f, c.Craft.speed) * c.Seq.Bite, most = TrimArm * Mathf.Max(pull, air);
+            trim = Mathf.Lerp(trim, Mathf.Clamp(-Vector3.Dot(turn, c.Craft.transform.right), -most, most), Time.fixedDeltaTime / TrimS);
+            c.Craft.rb.AddTorque(c.Craft.transform.right * (Mathf.Clamp(pilot.pitch, -1f, 1f) * HubArm * Mathf.Max(pull, StickLeast * air) + trim));
         }
 
         public void Filter(Conversion c, ControlsFilter filter, ControlInputs inputs, Rigidbody rb)
@@ -51,7 +54,7 @@ namespace QS46Vandal
             }
             Vector3 raw = new Vector3(inputs.pitch, inputs.yaw, inputs.roll), w = rb.transform.InverseTransformDirection(rb.angularVelocity);
             float eas = a.speed * Mathf.Sqrt(a.airDensity / 1.225f);
-            Share = Mathf.Max(c.Seq.Progress, c.Tilt.Least > 80f ? Mathf.Clamp01((eas - 110f) / 40f) : 0f);     // the rotor law's gains do not fall with speed
+            Share = Mathf.Max(c.Seq.Progress, Mathf.InverseLerp(70f, 85f, c.Tilt.Least) * Mathf.Clamp01((eas - 110f) / 40f));     // the rotor law's gains do not fall with speed
             ControlsFilter.FlyByWire jet = filter.GetFlyByWire();
             Vector3 h = Share < 1f ? Rotor(a, raw, w) : Vector3.zero, j = Vector3.zero;
             if (Share > 0f)
@@ -74,8 +77,10 @@ namespace QS46Vandal
             Vector3 change = (e - before) / dt;
             before = e;
             if (a.speed > SlipFrom)
-                e.y += TargetCalc.GetAngleOnAxis(a.rb.linearVelocity, a.transform.forward, a.transform.up) * 0.1f * SlipStrength * Mathf.Clamp01((a.speed - SlipFrom) / (SlipTo - SlipFrom));
-            sum -= (Vector3.Scale(e, P) + Vector3.Scale(change, D)) * dt;
+                e.y += TargetCalc.GetAngleOnAxis(a.rb.linearVelocity, a.transform.forward, a.transform.up) * 0.1f * SlipStrength * Mathf.Clamp01((a.speed - SlipFrom) / (SlipTo - SlipFrom))
+                    * Mathf.Clamp01(2f * Vector3.Dot(a.rb.linearVelocity, a.transform.forward) / a.speed);      // flying backwards it must not turn the aircraft round
+            Vector3 more = -(Vector3.Scale(e, P) + Vector3.Scale(change, D)) * dt, now = -Vector3.Scale(e, Direct) + sum;
+            for (int i = 0; i < 3; i++) if (Mathf.Abs(now[i]) < 1f || more[i] * now[i] < 0f) sum[i] += more[i];      // at the end of the stick it stops adding up, or it would swing over afterwards
             sum = new Vector3(Mathf.Clamp(sum.x, -1f, 1f), Mathf.Clamp(sum.y, -1f, 1f), Mathf.Clamp(sum.z, -1f, 1f));
             if (a.radarAlt < 0.5f) sum = Vector3.zero;
             return new Vector3(Mathf.Clamp(-e.x * Direct.x + sum.x, -1f, 1f), Mathf.Clamp(-e.y * Direct.y + sum.y, -1f, 1f), -Mathf.Clamp(-e.z * Direct.z + sum.z, -1f, 1f));

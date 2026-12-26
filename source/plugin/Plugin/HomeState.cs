@@ -345,7 +345,7 @@ namespace QS46Vandal
     {
         // distances in m, speeds in m/s, times in s, angles in degrees
         public static float SlowFrom = 6500f, TurnRoom = 1500f;                               // slowing begins so far from the approach point, 500 m before the place; begun nearer, it first flies out so much further
-        public static float CruiseSpeed = 200f, CruiseHeight = 250f, SlowHeight = 150f, ChangeBelow = 125f;
+        public static float CruiseSpeed = 165f, CruiseHeight = 250f, SlowHeight = 150f, ChangeBelow = 125f;
         public static float SlowCeiling = 450f;                                                // higher above the ground ahead it does not begin to slow down: a dive keeps the speed, and on rotors it sinks at 3 to 5 m/s only
         public static float LeastChange = 100f;                                               // the lever holds this speed while the rotors come back
         public static float LeanBelow = 88f;                                                  // only then the nacelles may lean back: the faster it is, the more of the stick that takes (recorded: .86 at 98 m/s, .56 at 87)

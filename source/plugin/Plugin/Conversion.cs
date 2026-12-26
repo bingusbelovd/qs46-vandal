@@ -33,19 +33,26 @@ namespace QS46Vandal
         private Braces pins;
         /// <summary>One step of the change: 0 hover, 1 aeroplane on rotors, 2 jet. What the player asked for last.</summary>
         public int Wish { get; private set; }
-        /// <summary>The angle the player has set by holding the key or with a lever, -20 back, 0 upright .. 90 forward; null = the automatic follows the speed. A tap gives it back to the automatic.</summary>
+        /// <summary>The angle the player has set by holding the key or with a lever, -20 back, 0 upright .. 90 forward; null = the automatic has them. The flight assist key, auto hover and the jet give them back to it.</summary>
         public float? Hand { get; private set; }
         /// <summary>From here on "by hand" counts as forward: the next step is the jet.</summary>
         private const float HandForward = Nacelles.Forward - 2f, UprightRest = 0.6f;
-        private float inFront = -9f;
-        private float pushed, topSince;
-        private bool limitSaid, overSaid, leverAsked;
+        private float inFront = -9f, behind = -9f;
+        /// <summary>By hand a short press moves them by so much.</summary>
+        private const float Nudge = 5f;
+        private float pushed, topSince, slowSince;
+        private float? pressedAt;
+        private bool limitSaid, leverAsked, lowSaid, gearWas;
+        /// <summary>The way into the hover: ordered by a tap down, or by the gear for as long as it is down. Until the aircraft is slow, nothing but the player turns the nacelles forward again, whatever the lever does.</summary>
+        private enum Slowing { No, Ordered, Gear }
+        private Slowing slowing;
+        public bool Slows => Wish == 0 && slowing != Slowing.No && !Hand.HasValue && !OnGround && !Craft.IsAutoHoverEnabled();
         /// <summary>Forward because the player has set them so. Led there by the speed is not the same: then a tap up asks for the jet, but the automatic does not take it.</summary>
         private bool HeldForward => Hand.HasValue && Hand.Value >= HandForward;
         private readonly TapReader keys = new TapReader();
         private float entryThrust, entryLever, autoSince, lateSince = -1f, mass;
         private bool placed, jamSaid, timeoutSaid;
-        /// <summary>The player's tap stands against the automatic until none of its conditions holds any more.</summary>
+        /// <summary>The player's tap stands against the automatic jet, and against the hover for a lowered gear, until none of their conditions holds any more.</summary>
         private bool held;
         private Stage said = Stage.Rotor;
 
@@ -148,19 +155,42 @@ namespace QS46Vandal
             Wings.Step(this, dt);
             pins.Step(Wings.Spread, dt);
             Law.Hub(this, pilot);
+            Wall();
             if (Craft.LocalSim) Net?.Tell(State());
             Report();
         }
 
         private void Update() => Guard.Run("conversion_pose", () => { if (Craft != null) foreach (RotorUnit r in Rotors) r.Pose(Seq); });
 
-        /// <summary>As if a shaft joined the rotors while their drive is off or coming back: they stop and start in step.</summary>
+        /// <summary>As if a shaft joined the rotors: they stop and start in step, and while they carry neither falls far behind the other, or the aircraft would roll over.</summary>
         private void Together()
         {
-            if (Seq.Stopped || Seq.Stage == Stage.Rotor || Seq.Stage == Stage.Spool || Rotors.Any(r => r.Broken)) return;
+            if (Seq.Stopped || Rotors.Any(r => r.Broken)) return;
+            if (Seq.Stage == Stage.Rotor || Seq.Stage == Stage.Spool)
+            {
+                float apart = Rotors[0].Spin - Rotors[1].Spin, most = Apart * Rotors[0].FullSpin, over = apart - Mathf.Clamp(apart, -most, most);
+                if (over != 0f) { Rotors[0].Spin -= 0.5f * over; Rotors[1].Spin += 0.5f * over; }
+                return;
+            }
             float mean = Rotors.Average(r => r.Spin);
             foreach (RotorUnit r in Rotors) r.Spin = mean;
         }
+
+        /// <summary>Share of full speed by which one rotor may turn slower than the other.</summary>
+        public static float Apart = 0.15f;
+
+        /// <summary>
+        /// Thick wings and round nacelles: from Mach .6 on the drag climbs steeply, so that not even a dive from height reaches the speed of sound (v18/dive.py: at most .91, loaded and straight down).
+        /// Level flight ends before that and does not feel it. Only on the machine that flies.
+        /// </summary>
+        private void Wall()
+        {
+            if (!Craft.LocalSim || Craft.speed < 150f) return;
+            Vector3 air = Craft.rb.linearVelocity - Craft.GetWindVelocity();
+            float v = air.magnitude, x = Mathf.InverseLerp(WallFrom, WallFull, v / LevelInfo.GetSpeedOfSound(Craft.GlobalPosition().y));
+            if (x > 0f) Craft.rb.AddForce(-0.5f * Craft.airDensity * v * WallArea * x * x * air);
+        }
+        public static float WallFrom = 0.6f, WallFull = 0.92f, WallArea = 7f;      // Mach, Mach, m2
 
         /// <summary>One live jet far out on the wing: no more thrust than the tail can hold straight.</summary>
         private float OneJet(JetUnit j)
@@ -195,27 +225,25 @@ namespace QS46Vandal
             if (ground)
             {
                 if (tap != 0) { keys.LeaveLever(); if (Hand.HasValue) { tap = 0; Automatically(); } }
-                else if (cross < 0 && Wings.Spread || cross > 0 && Wings.Wanted) tap = cross;                // a lever has no taps: pulled down it folds the wings, pushed up it spreads them
+                else if (cross < 0 && Wings.Spread && Craft.IsLanded() && pilot.throttle <= 0.1f || cross > 0 && Wings.Wanted) tap = cross;                // a lever has no taps: pulled down it folds the wings, pushed up it spreads them
                 if (tap < 0 && Wings.Ask(true, this, pilot) || tap > 0 && Wings.Ask(false, this, pilot)) return;
                 if (Wings.Wanted && pilot.throttle > 0.15f) Wings.Ask(false, this, pilot);
-                Wish = 0;
+                Wish = 0; slowing = Slowing.No; pressedAt = null;
                 Seq.WantJet = Wings.NeedsRotorsStowed || Seq.WantJet && Seq.FoldShare > 0f && Mathf.Abs(Tilt.Upright - Nacelles.FoldLean) > 1.5f;      // blades open only at the angle at which they pass the wing
                 ByHand(push, dt, true);
                 return;
             }
-            if (tap != 0)
-            {
-                bool forward = Tilt.Commanded >= HandForward;
-                keys.LeaveLever();
-                if (Hand.HasValue)
-                {
-                    if (tap > 0 && forward) { Wish = 1; Up(); if (Seq.WantJet) Hand = null; }               // a refused jet leaves the nacelles where the player has put them
-                    else { Wish = tap > 0 ? 1 : 0; held = tap < 0 || Craft.gearDeployed; Automatically(); }
-                    tap = 0;
-                }
-            }
-            ByHand(push, dt, false);
+            if (tap != 0) keys.LeaveLever();
+            bool nudge = tap != 0 && Hand.HasValue;
+            if (local && Hand.HasValue) push = keys.Down;                                                    // by hand they turn at once; only the automatic has to wait and see whether it is a tap
+            ByHand(push, dt, false, nudge);
+            if (nudge) { if (Hand.HasValue) Short(tap); tap = 0; }
+            Warn();
             if (tap > 0) Up(); else if (tap < 0) Down();
+            if (gearWas && !Craft.gearDeployed) held = false;                                                // raising the gear ends what was asked for with the gear down
+            gearWas = Craft.gearDeployed;
+            if (slowing == Slowing.Gear && !Craft.gearDeployed) slowing = Slowing.No;
+            if (slowing == Slowing.No || Craft.speed > 12f) slowSince = Time.time; else if (Time.time - slowSince > 1f) slowing = Slowing.No;
             if (Craft.flightAssist) Automatic(pilot, dt);
             if (Seq.TimedOut && Seq.WantJet) { Hud.Say(this, Seq.Stage == Stage.Spool ? "TOO SLOW FOR JET" : "ROTORS DID NOT STOP"); Seq.WantJet = false; Wish = 1; }
             // kept until slow enough
@@ -230,6 +258,7 @@ namespace QS46Vandal
         private void Up()
         {
             if (Craft.IsAutoHoverEnabled()) { Hud.Say(this, "AUTO HOVER IS ON"); return; }
+            slowing = Slowing.No;
             if (Wish == 0) { Wish = 1; held = Craft.gearDeployed; return; }          // gear up nothing pulls the wish back, and held would only keep the automatic from the jet
             if (Wish == 2 && Seq.WantJet) return;
             string no = Refuse();
@@ -237,8 +266,45 @@ namespace QS46Vandal
             Wish = 2; Seq.WantJet = true;
         }
 
-        private void Down() { if (Wish > 0) { Wish--; held = true; } }
-        public void HoverWish() { Wish = 0; Hand = null; }
+        private void Down()
+        {
+            if (Wish > 0) { Wish--; held = true; }
+            if (Wish == 0) slowing = Slowing.Ordered;
+        }
+        public void HoverWish() { Wish = 0; Hand = null; slowing = Slowing.No; }
+
+        /// <summary>By hand: a short press moves them a little, never across upright; begun fully forward it asks for the jet.</summary>
+        private void Short(int way)
+        {
+            float now = Tilt.Commanded, from = pressedAt ?? now, to = Mathf.Clamp(from + way * Nudge, Nacelles.Back, Nacelles.Forward);
+            pressedAt = null;
+            if (way > 0 && from >= HandForward) { Wish = 1; Up(); if (Seq.WantJet) Hand = null; return; }               // a refused jet leaves the nacelles where the player has put them
+            if (from * to < 0f) to = 0f;
+            Hand = way > 0 ? Mathf.Max(now, to) : Mathf.Min(now, to);
+            Wish = HeldForward ? 1 : 0; held |= way < 0;
+            SayHand();
+        }
+
+        /// <summary>The flight assist key while the player holds the angle: the automatic has the nacelles again, and goes on with what they were doing.</summary>
+        public bool GiveBack()
+        {
+            if (!Hand.HasValue) return false;
+            keys.LeaveLever(); pressedAt = null;
+            bool on = Craft.speed > 15f && Tilt.Leans(Craft);
+            Wish = on ? 1 : 0; slowing = on || Craft.speed <= 15f ? Slowing.No : Slowing.Ordered; held = on && Craft.gearDeployed;
+            Automatically();
+            return true;
+        }
+
+        private void SayHand() => Hud.Say(this, Hand >= HandForward ? "NACELLES FORWARD" : Mathf.Abs(Hand.Value) <= 0.5f ? "NACELLES UPRIGHT" : "TILT " + Mathf.RoundToInt(Hand.Value) + "\u00b0 BY HAND");
+
+        /// <summary>Only a word, no stop: fully forward the blades reach below the wheels.</summary>
+        private void Warn()
+        {
+            bool low = Hand.HasValue && Craft.gearDeployed && Seq.Stage == Stage.Rotor && Tilt.Commanded > 70f && Craft.radarAlt < 15f && Craft.rb.linearVelocity.y < -0.5f;
+            if (low && !lowSaid) Hud.Say(this, "BLADES LOW, TILT BACK TO LAND");
+            if (low || Craft.radarAlt > 25f) lowSaid = low;
+        }
 
         private void Automatically()
         {
@@ -248,14 +314,15 @@ namespace QS46Vandal
         }
 
         /// <summary>
-        /// Key held: the nacelles turn as long as it is held and stay where they are when it is let go; a lever sets the angle by its place, as on the tiltwing of the game. Only what would break
-        /// the aircraft is kept out (Nacelles.Range): upright rotors in fast air, blades in the ground.
+        /// Key held: the nacelles turn as long as it is held and stay where they are when it is let go; a lever sets the angle by its place, as on the tiltwing of the game. Any angle at any speed and height is the
+        /// pilot's to choose, also a foolish one. Only on the wheels they stop before the blades would reach the ground (Nacelles.Most).
         /// </summary>
-        private void ByHand(float push, float dt, bool ground)
+        private void ByHand(float push, float dt, bool ground, bool nudge = false)
         {
             bool begins = push != 0f && pushed != push, ends = push == 0f && pushed != 0f, pulled = keys.TakePulled();
             pushed = push;
             if (push == 0f) limitSaid = false;
+            if (begins) pressedAt = Tilt.Commanded;
             if (Craft.IsAutoHoverEnabled()) { Hand = null; keys.LeaveLever(); if (begins) Hud.Say(this, "AUTO HOVER IS ON"); return; }
             if (Seq.WantJet || Seq.Stage != Stage.Rotor || !Wings.Spread)
             {
@@ -263,34 +330,33 @@ namespace QS46Vandal
                 if (!Wings.Spread) keys.LeaveLever();
                 if (ground || !Seq.WantJet) return;
                 if (Wish == 1 && keys.LeverInCharge && keys.Place >= 0.97f) Wish = 2;                      // pushed up again before the rotors were back
-                if (Wish == 2) { if (begins && push < 0f || pulled) Down(); else keys.LeaveLever(); }       // out of the jet first; still held when the rotors turn again, the key goes on tilting, and the lever counts from then on
+                if (Wish == 2) { if (begins && push < 0f || pulled) { Down(); if (Craft.speed <= MaxBackSpeed) Hud.Say(this, "ROTORS FIRST, THEN TILT"); } else keys.LeaveLever(); }       // out of the jet first; still held when the rotors turn again, the key goes on tilting, and the lever counts from then on
                 return;
             }
             float now = Tilt.Commanded;
-            (float least, float most) = Tilt.Range(this);
+            float most = Tilt.Most(this);
             if (keys.LeverInCharge) { Hand = keys.Place >= 0f ? Mathf.Clamp01(keys.Place) * Nacelles.Forward : Mathf.InverseLerp(-0.05f, -1f, keys.Place) * Nacelles.Back; held = false; }      // the middle of a lever with two halves is upright
             else if (push != 0f)
             {
-                float next = Mathf.Clamp(now + push * Nacelles.Rate * dt, Mathf.Min(least, now), Mathf.Max(most, now));
-                if (now > 0.5f) inFront = Time.time;
-                if (push < 0f && next < 0f && Time.time - inFront < UprightRest) next = 0f;                   // a long pull rests at upright for a moment before it goes on backwards: that is where the hover is
-                Hand = push < 0f ? Mathf.Min(Hand ?? now, next) : Mathf.Max(Hand ?? now, next);              // where the speed holds them further forward, pulling back does not take that for the player's angle
+                float next = Mathf.Clamp(now + push * Nacelles.Rate * dt, Nacelles.Back, Mathf.Max(most, now));
+                if (now > 0.5f) inFront = Time.time; else if (now < -0.5f) behind = Time.time;
+                if (push < 0f && next < 0f && Time.time - inFront < UprightRest || push > 0f && next > 0f && Time.time - behind < UprightRest) next = 0f;      // from both sides a long pull rests at upright for a moment: that is where the hover is
+                Hand = next;
                 held = push < 0f;                                                                          // pulling back is also a no to the automatic jet
                 if (begins) Log.Event("hand_tilt", "from", now, "push", push, "v", Craft.speed, "h", Craft.radarAlt);
-                if (!limitSaid && (push < 0f && least > Nacelles.Back && now <= least + 0.1f || push > 0f && most < Nacelles.Forward && now >= most - 0.1f))
-                { limitSaid = true; Hud.Say(this, push < 0f ? "SLOW DOWN TO TILT BACK" : ground || Craft.radarAlt < 12f ? "TOO LOW TO TILT FORWARD" : "GEAR UP TO TILT FORWARD"); }
+                if (!limitSaid && push > 0f && most < Nacelles.Forward && now >= most - 0.1f) { limitSaid = true; Hud.Say(this, "45\u00b0 IS THE MOST ON THE WHEELS"); }
             }
             if (!Hand.HasValue) return;
             if (ends) Hand = now;                                                                          // let go: they stay where they are
             if (ground && Mathf.Abs(Hand.Value) <= 0.5f && push == 0f) { Hand = null; return; }               // upright is where the automatic has them anyway
             if (!ground) Wish = HeldForward ? 1 : 0;
-            if (ends)
+            slowing = Slowing.No;
+            if (ends && !nudge)
             {
-                Hud.Say(this, Hand >= HandForward ? "NACELLES FORWARD" : Mathf.Abs(Hand.Value) <= 0.5f ? "NACELLES UPRIGHT" : "TILT " + Mathf.RoundToInt(Hand.Value) + "\u00b0 BY HAND");
+                pressedAt = null;
+                SayHand();
                 Log.Event("hand_tilt", "deg", Hand.Value, "v", Craft.speed, "h", Craft.radarAlt);
             }
-            if (Hand.Value >= least) overSaid = false;
-            else if (push == 0f && !overSaid && !ground && Hand.Value < least - 3f) { overSaid = true; Hud.Say(this, "TOO FAST FOR THIS TILT"); Log.Event("hand_tilt", "over", Hand.Value, "least", least, "v", Craft.speed); }
             // left at the upper end a lever asks for the jet, once; with flight assist that comes by itself
             if (!keys.LeverInCharge || keys.Place < 0.97f) { topSince = Time.time; leverAsked = false; }
             else if (!leverAsked && !ground && !Craft.flightAssist && Tilt.Angle < 2f && Time.time - topSince > 1f) { leverAsked = true; Up(); }
@@ -319,12 +385,13 @@ namespace QS46Vandal
                 bool level = pilot.throttle >= 0.6f && !Craft.IsAutoHoverEnabled();
                 // out of the hover: nose down and go, the nacelles follow; back into it with the gear down
                 bool away = level && v > 25f && !Craft.gearDeployed && Craft.radarAlt > 12f && Vector3.Dot(Craft.rb.linearVelocity, Craft.transform.forward) > 25f;
-                bool home = Seq.Stage == Stage.Rotor && Craft.gearDeployed && v < 100f && pilot.throttle < 0.6f;
+                bool home = Seq.Stage == Stage.Rotor && Craft.gearDeployed && v < 100f;
+                away &= slowing == Slowing.No;
                 bool ready = Tilt.Angle < 2f && !Craft.gearDeployed && v > 1.16f * low && level;
                 if (held && (away || home || ready)) { autoSince = 0f; return; }
                 held = false;
                 if (Wish == 0 && away) { Wish = 1; Log.Event("auto", "to", "aeroplane", "v", v); }
-                if (Wish == 1 && home && !Hand.HasValue) { Wish = 0; Log.Event("auto", "to", "hover", "v", v); }
+                if (Wish == 1 && home && !Hand.HasValue) { Wish = 0; slowing = Slowing.Gear; Log.Event("auto", "to", "hover", "v", v); }
                 ready &= Wish > 0;
                 autoSince = ready ? autoSince + dt : 0f;
                 if (autoSince > 1.5f && Refuse() == null) { autoSince = 0f; Wish = 2; Seq.WantJet = true; Log.Event("auto", "to", "jet", "v", v); }
@@ -333,10 +400,10 @@ namespace QS46Vandal
             if (Wish == 2) held = false;                                                                   // not in the step in which the player has just asked for the rotors
             if (Seq.Stage != Stage.Jet) { autoSince = 0f; return; }
             Vector3 along = Craft.rb.linearVelocity.normalized;
-            float slowing = Mathf.Clamp(Vector3.Dot(smooth, along), -6f, 0f);
-            bool land = v < low && pilot.throttle <= 0.35f, save = v + slowing * 6.5f < 0.9f * low, gear = Craft.gearDeployed && v < MaxBackSpeed;
+            float losing = Mathf.Clamp(Vector3.Dot(smooth, along), -6f, 0f);
+            bool land = v < low && pilot.throttle <= 0.35f, save = v + losing * 6.5f < 0.9f * low, gear = Craft.gearDeployed && v < MaxBackSpeed;
             autoSince = land ? autoSince + dt : 0f;
-            if (autoSince > 1f || save || gear) { autoSince = 0f; Wish = 1; Seq.WantJet = false; Log.Event("auto", "to", "rotor", "v", v, "why", save ? "slow" : gear ? "gear" : "landing"); }
+            if (autoSince > 1f || save || gear) { autoSince = 0f; Wish = Math.Min(Wish, 1); Seq.WantJet = false; Log.Event("auto", "to", "rotor", "v", v, "why", save ? "slow" : gear ? "gear" : "landing"); }
         }
 
         private Vector3 lastVelocity, smooth;
@@ -487,7 +554,9 @@ namespace QS46Vandal
         private void Still(float x) { from = x; leverSince = -1f; }
         public void LeaveLever() { if (LeverInCharge) { LeverInCharge = false; Still(last); } }
 
-        /// <summary>The key is held, -1 or 1; 0 also while nobody reads the keys, or a key let go in a menu would push for ever.</summary>
+        /// <summary>The key is down, -1 or 1; 0 also while nobody reads the keys, or a key let go in a menu would push for ever.</summary>
+        public float Down => side != 0 && Now - readAt < Fresh ? side : 0f;
+        /// <summary>The same, but only once it is held too long for a tap.</summary>
         public float Push => side != 0 && Now - readAt < Fresh && Now - since > HoldS ? side : 0f;
         public void Press(int n) => waiting = Math.Sign(n);
         public int Take() { int w = waiting; waiting = 0; return w; }
@@ -515,6 +584,19 @@ namespace QS46Vandal
             c.ReadKeys();
             c.Tilt.AfterKeys(c, a.GetInputs());
         });
+    }
+
+    /// <summary>As on the tiltwing of the game, flight assist takes the tilt over from the hand. Was it on already, the key does only this and leaves it on.</summary>
+    [HarmonyPatch(typeof(Aircraft), nameof(Aircraft.TogglePitchLimiter))]
+    internal static class AssistPatch
+    {
+        private static bool Prefix(Aircraft __instance)
+        {
+            Conversion c = Conversion.Of(__instance);
+            bool taken = false;
+            if (c != null && GameManager.IsLocalAircraft(__instance)) Guard.Run("give_back", () => taken = c.GiveBack());
+            return !taken || !__instance.flightAssist;
+        }
     }
 
     /// <summary>Auto hover would pull the nacelles up at any speed.</summary>
