@@ -400,7 +400,7 @@ namespace QS46Vandal
             if (Wish == 2) held = false;                                                                   // not in the step in which the player has just asked for the rotors
             if (Seq.Stage != Stage.Jet) { autoSince = 0f; return; }
             Vector3 along = Craft.rb.linearVelocity.normalized;
-            float losing = Mathf.Clamp(Vector3.Dot(smooth, along), -6f, 0f);
+            float losing = Mathf.Clamp(Vector3.Dot(smooth, along) + GunBay.Braking(Craft) / mass, -6f, 0f);           // without the part of the guns: that fades before it gets too slow for the wing
             bool land = v < low && pilot.throttle <= 0.35f, save = v + losing * 6.5f < 0.9f * low, gear = Craft.gearDeployed && v < MaxBackSpeed;
             autoSince = land ? autoSince + dt : 0f;
             if (autoSince > 1f || save || gear) { autoSince = 0f; Wish = Math.Min(Wish, 1); Seq.WantJet = false; Log.Event("auto", "to", "rotor", "v", v, "why", save ? "slow" : gear ? "gear" : "landing"); }

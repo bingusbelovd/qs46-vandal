@@ -26,6 +26,12 @@ namespace QS46Vandal
             foreach (GunBay b in Live.Values) if (b.craft == a) s = Mathf.Min(s, Time.timeSinceLevelLoad - b.lastShot);
             return s;
         }
+        /// <summary>N: how hard the guns outside hold this aircraft back now, on the machine that flies it.</summary>
+        internal static float Braking(Aircraft a)
+        {
+            foreach (GunBay b in Live.Values) if (b.craft == a) return b.drag;
+            return 0f;
+        }
 
         /// <summary>Private members of the game, apart, so that a renamed one throws inside Guard.Run, with its name.</summary>
         private static class Stock
@@ -117,6 +123,8 @@ namespace QS46Vandal
         private bool held;                                   // test call "gun out"
         private bool chosen, tell;                           // see Tell
         private float lastShot = -9f;
+        private float drag;                                  // N, see OutsideDrag
+        private float asked = -9f;                           // trigger pulled, also while folded
         private Unit seen;                                   // see FirstLook
         private float looked = -9f;
         private string word;
@@ -198,6 +206,7 @@ namespace QS46Vandal
             bool want = !locked && now < until, open = doors.Open;
 
             Move(want || held, dt);
+            drag = OutsideDrag.Push(craft, hardpoint, Share);
 
             bool ready = want && way >= wayEnd && open;
             Follow(ready, dt);
@@ -234,9 +243,17 @@ namespace QS46Vandal
             chosen = mine; tell = false;
         }
 
+        /// <summary>m/s: faster than this, guns the player has not selected stay folded; out they would brake from 180 to 126 unasked. The AI has no selection, its guns always come out for a target.</summary>
+        private const float Unasked = 125f;
+        /// <summary>m/s: faster than this, guns that are the only weapon aboard, so always selected, fold in while there is nothing to shoot at; a mark or the trigger brings them out.</summary>
+        private const float Alone = 100f;
+
         private bool Wanted()
         {
-            if (craft.Player != null && craft.weaponManager != null && craft.weaponManager.currentWeaponStation == station) return true;      // selected
+            bool player = craft.Player != null && craft.weaponManager != null, selected = player && craft.weaponManager.currentWeaponStation == station;
+            float more = craft.LocalSim ? 0f : 10f;           // the others measure the speed a little differently; guns folded only there would swallow the shots, guns out only there do no harm
+            if (selected && (craft.weaponStations.Count > 1 || craft.speed < Alone + more || station.GetStationTarget() != null || Time.timeSinceLevelLoad - Mathf.Max(lastShot, asked) < set.lingering)) return true;
+            if (player && !selected && way <= 0f && craft.speed > Unasked + more) return false;
             Unit t = turret.GetTarget();                                                                     // not selected: the game's "engage at will"
             if (t != null && !ReferenceEquals(t, pick)) { pick = t; picked = Aimed; }
             if (t == null || t.disabled || t.NetworkHQ == craft.NetworkHQ) return false;
@@ -400,6 +417,18 @@ namespace QS46Vandal
             }
         }
 
+        /// <summary>The trigger, also while the gun is folded: then the station is not ready and the game goes no further than this.</summary>
+        [HarmonyPatch(typeof(WeaponManager), nameof(WeaponManager.Fire))]
+        private static class Pulled
+        {
+            private static void Prefix(WeaponManager __instance)
+            {
+                if (Live.Count == 0) return;
+                WeaponStation s = __instance.currentWeaponStation;
+                if (s != null && s.Weapons.Count > 0 && s.Weapons[0] is Gun gun && Live.TryGetValue(gun, out GunBay bay)) bay.asked = Time.timeSinceLevelLoad;
+            }
+        }
+
         [HarmonyPatch(typeof(Gun), "SpawnBullet")]
         private static class Shot
         {
@@ -441,7 +470,7 @@ namespace QS46Vandal
         private void Lost()
         {
             gun.Safety = true;
-            Ready = held = false;
+            Ready = held = false; drag = 0f;
             foreach (Side s in sides) s.Run(-1f, 1f, 1f);         // the barrel does not stop half way back
             if (way > 0f) doors.Hold(600f);
             enabled = false;
@@ -466,7 +495,7 @@ namespace QS46Vandal
             if (b == null) return "no gun bay on board";
             if (b.craft == null) return "gun bay not ready";
             if (hold.HasValue) b.held = hold.Value;
-            return FormattableString.Invariant($"gun share={b.Share:0.00} ready={(b.Ready ? 1 : 0)} safety={(b.gun.Safety ? 1 : 0)} on_target={(b.turret != null && b.turret.IsOnTarget() ? 1 : 0)} yaw={(b.turret != null ? Stock.Traverse(b.turret) : 0f):0.0} pitch={(b.turret != null ? -Stock.Elevation(b.turret) : 0f):0.0} ammo={b.station.Ammo} gun_ammo={b.gun.ammo} readout=\"{b.station.GetAmmoReadout().Replace("<size=50%>", "").Replace("</size>", "")}\" guns={b.sides.Length} shots={string.Join("/", Array.ConvertAll(b.sides, s => s.Shots))} yaw2={b.yaw:0.0} pitch2={-b.pitch:0.0} apart={b.Apart():0.00} recoil={string.Join("/", Array.ConvertAll(b.sides, s => s.Recoil.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)))} push={b.push:0} bursts={GunFuze.Bursts} direct={GunFuze.Direct} doors={b.doors} held={(b.held ? 1 : 0)} target={b.Aimed} picked={b.picked}");
+            return FormattableString.Invariant($"gun share={b.Share:0.00} ready={(b.Ready ? 1 : 0)} safety={(b.gun.Safety ? 1 : 0)} drag_kN={b.drag / 1000f:0.0} on_target={(b.turret != null && b.turret.IsOnTarget() ? 1 : 0)} yaw={(b.turret != null ? Stock.Traverse(b.turret) : 0f):0.0} pitch={(b.turret != null ? -Stock.Elevation(b.turret) : 0f):0.0} ammo={b.station.Ammo} gun_ammo={b.gun.ammo} readout=\"{b.station.GetAmmoReadout().Replace("<size=50%>", "").Replace("</size>", "")}\" guns={b.sides.Length} shots={string.Join("/", Array.ConvertAll(b.sides, s => s.Shots))} yaw2={b.yaw:0.0} pitch2={-b.pitch:0.0} apart={b.Apart():0.00} recoil={string.Join("/", Array.ConvertAll(b.sides, s => s.Recoil.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)))} push={b.push:0} bursts={GunFuze.Bursts} direct={GunFuze.Direct} doors={b.doors} held={(b.held ? 1 : 0)} target={b.Aimed} picked={b.picked}");
         }
 
         private string Aimed => turret != null && turret.GetTarget() is Unit t && t != null && t.definition != null ? t.definition.jsonKey : "none";

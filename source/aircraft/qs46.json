@@ -611,7 +611,7 @@
  ],
  "gear": {
   "F": {
-   "travel": 0.42,
+   "travel": 0.72,
    "sag": 0.167,
    "fold": 119.31,
    "strutRotation": 0,
@@ -633,7 +633,10 @@
      "hinge2": "gear_F_brace2",
      "elbow": "gear_F_elbow"
     }
-   ]
+   ],
+   "springRate": 300000,
+   "dampingRate": 50000,
+   "maxCompression": 0.7
   },
   "L": {
    "travel": 0.6,
@@ -659,7 +662,9 @@
     0,
     0,
     0.025
-   ]
+   ],
+   "springRate": 253000,
+   "maxCompression": 0.54
   },
   "R": {
    "travel": 0.6,
@@ -685,7 +690,9 @@
     0,
     0,
     0.025
-   ]
+   ],
+   "springRate": 253000,
+   "maxCompression": 0.54
   }
  },
  "sensors": {

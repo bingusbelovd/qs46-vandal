@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1
+- Much stronger nose gear: it holds when the nose touches down first, when you brake hard on landing and over a kerb; the main legs hold a little more too
+- The twin 50 mm guns are a heavy brake while they are out: top speed about 450 km/h instead of 650
+- Guns you have not selected stay folded above about 450 km/h, so they do not brake you unasked
+
 ## 1.5.0
 - Tilt by hand is free: any angle at any speed and height, from 20 degrees back to fully forward
 - A short press by hand moves the nacelles 5 degrees; flight assist gives the tilt back to the automatic

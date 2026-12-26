@@ -25,7 +25,7 @@ FLYING IT (keys as in the game's own settings)
   A tap always wins over the automatic change: it waits until your flight fits again.
   Hold flight assist = auto hover (below 60 m/s; needs rotors, not jets).
   Going back to rotors needs less than 130 m/s; the screen says "SLOW TO ..." until then. Throttle fully closed opens the air brakes.
-  Top speed is about 650 km/h in level flight. In a dive it gets faster, but never supersonic.
+  Top speed is about 650 km/h in level flight, about 450 with the twin 50mm guns out. In a dive it gets faster, but never supersonic.
   The jet step is refused with the gear down, with a damaged rotor or a dead engine, and while too slow to fly on the wing alone.
 
 FOLDING THE WINGS
@@ -48,6 +48,9 @@ WEAPONS (the bay doors open by themselves when you fire)
          and 20 down: point the nose roughly at it and hold the trigger.
          The fuze picks by target. AIRBURST: beside aircraft and missiles, in front of soft ground targets. HE: on impact, for armour, buildings and ships.
          Good to about 2.8 km. Tanks: from behind or from above.
+         Out in fast flight they are a heavy brake: from 640 km/h you are below 520 in about six seconds, and about 450 is all you get. Below about 360 km/h you hardly notice it.
+         They come out when you select them. With another weapon selected they also come out by themselves for an enemy ahead ("engage at will"), but only below about 450 km/h.
+         Select another weapon and they fold in a few seconds later. If they are your only weapon, they fold in by themselves above about 360 km/h; mark a target or pull the trigger and they come out.
       AGM-48 Strip Launcher: 21 AGM-48 in three metal strips of seven. The strips slide out of the left side, step on by one after each shot and stay out until you stop.
          Several targets marked: press the trigger once, one round goes to each; keep holding and the salvo repeats. With one target or none, hold for steady fire.
       Both stay in with the gear down or on the ground.
@@ -96,6 +99,9 @@ GOOD TO KNOW
   AI pilots fly only Vandals dropped from a C-75. Everywhere else it is for players.
 
 CHANGES
+  1.5.1  Much stronger landing gear in front: it holds when the nose touches down first, when you brake hard on landing and over a kerb. The main legs hold a little more too.
+         The twin 50mm guns are a heavy brake while they are out: top speed about 450 km/h instead of 650, slower than a Tarantula. Folded in they cost nothing.
+         So that they do not brake you unasked, guns you have not selected stay folded above about 450 km/h.
   1.5.0  Tilt by hand is free now: any angle at any speed and height, 20 degrees back to fully forward. Before, the aircraft refused to tilt back until it was slow.
          By hand a short press moves the nacelles 5 degrees instead of switching to the automatic. Flight assist gives the tilt back to the automatic.
          The rotors no longer stall and stop when they are tilted back in fast air, and the flight computer holds the nose better while you brake with them.
