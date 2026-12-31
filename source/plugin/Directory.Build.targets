@@ -3,6 +3,8 @@
   <ItemGroup>
     <Reference Include="@(GameReference)"><HintPath>$(ManagedDir)\%(Identity).dll</HintPath><Private>false</Private></Reference>
     <Reference Include="@(BepInExReference)"><HintPath>$(GameDir)\BepInEx\core\%(Identity).dll</HintPath><Private>false</Private></Reference>
+    <!-- BepInEx warns players whose version is older than the one compiled against. BepInExRef (optional) = a BepInEx.dll with a lower number, 5.4.20 as other mods use. -->
+    <Reference Update="BepInEx" Condition="'$(BepInExRef)' != '' and Exists('$(BepInExRef)')"><HintPath>$(BepInExRef)</HintPath></Reference>
   </ItemGroup>
 
   <Target Name="CheckInputs" BeforeTargets="ResolveAssemblyReferences">

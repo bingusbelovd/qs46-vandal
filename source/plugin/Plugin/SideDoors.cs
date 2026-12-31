@@ -24,7 +24,7 @@ namespace QS46Vandal
         /// <summary>Before the first shot: hardpoint.bayDoors of this aircraft, by the names the load brings along. Does nothing for any other load.</summary>
         public static void Give(AircraftDriver driver, Hardpoint hardpoint, GameObject store)
         {
-            string[] names = store.TryGetComponent(out GunBaySettings gun) ? gun.doors : store.TryGetComponent(out StripSettings strip) ? strip.doors : null;
+            string[] names = store.TryGetComponent(out GunBaySettings gun) ? gun.doors : store.TryGetComponent(out StripSettings strip) ? strip.doors : store.TryGetComponent(out HelionSettings helion) ? helion.doors : store.TryGetComponent(out TritonSettings triton) ? triton.doors : null;
             if (names == null) return;
             List<BayDoor> all = driver.All<BayDoor>();
             BayDoor[] found = names.Select(n => all.FirstOrDefault(d => d != null && d.name == n)).Where(d => d != null).ToArray();

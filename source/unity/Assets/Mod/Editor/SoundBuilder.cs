@@ -9,7 +9,7 @@ namespace QS46Vandal.Editor
 {
     /// <summary>
     /// Every WAV in art/sound becomes Assets/Mod/Generated/sound/&lt;prefix&gt;&lt;name&gt;.wav in the bundle. The aircraft's JSON points at them with {"asset": "sound/qs46_rotor_motor_loop.wav"},
-    /// so they have to exist before the aircraft is built (order 1000); the plugin loads the conv_ files by path.
+    /// so they have to exist before the aircraft is built (order 1000); the plugin loads the conv_ files by path. The files come from VandalSoundLab.
     /// </summary>
     public static class SoundBuilder
     {

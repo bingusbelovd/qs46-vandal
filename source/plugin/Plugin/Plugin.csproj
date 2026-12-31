@@ -11,5 +11,19 @@
     <GameReference Include="Assembly-CSharp;Mirage;Mirage.SocketLayer;UniTask;Newtonsoft.Json;Rewired_Core;Unity.TextMeshPro;UnityEngine.UI;UnityEngine;UnityEngine.CoreModule;UnityEngine.AssetBundleModule" />
     <GameReference Include="UnityEngine.AudioModule;UnityEngine.ParticleSystemModule;UnityEngine.PhysicsModule;UnityEngine.UIModule;UnityEngine.VideoModule" />
     <GameReference Include="Unity.RenderPipelines.Core.Runtime;Unity.RenderPipelines.Universal.Runtime" />
+    <GameReference Include="UnityEngine.ImageConversionModule;UnityEngine.TextRenderingModule" />
+    <NeededData Include="helion_pulse_near_1.wav;helion_pulse_near_2.wav;helion_pulse_near_3.wav;helion_pulse_far_1.wav;helion_pulse_far_2.wav;helion_pulse_int_1.wav;helion_pulse_int_2.wav;helion_pulse_int_3.wav;helion_charge_ext.wav;helion_charge_int.wav;helion_end_ext.wav;helion_end_int.wav;helion_hum_ext_loop.wav;helion_hum_int_loop.wav;helion_arm_ext.wav;helion_arm_int.wav;helion_lock_ext.wav;helion_lock_int.wav;helion_ready_ext.wav;helion_ready_int.wav" />
+    <NeededData Include="triton_drum_int_loop.wav;triton_drum_near_loop.wav;triton_end_far.wav;triton_end_int.wav;triton_end_near.wav;triton_shot_far_1.wav;triton_shot_far_2.wav;triton_shot_far_3.wav;triton_shot_far_4.wav;triton_shot_int_1.wav;triton_shot_int_2.wav;triton_shot_int_3.wav;triton_shot_int_4.wav;triton_shot_int_5.wav;triton_shot_int_6.wav;triton_shot_near_1.wav;triton_shot_near_2.wav;triton_shot_near_3.wav;triton_shot_near_4.wav;triton_shot_near_5.wav;triton_shot_near_6.wav;triton_shot_near_7.wav;triton_shot_near_8.wav;triton_start_int.wav;triton_start_near.wav" />
   </ItemGroup>
+  <!-- Nozzles, flames and burner sounds travel inside the DLL (Embedded.cs reads them by file name). v22\assets.py puts them into Data; what is not there yet is left out in the game, with one line in the log. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\Data\*.bin;..\Data\*.png;..\Data\*.wav" LogicalName="%(Filename)%(Extension)" />
+    <NeededData Include="housings.bin;nozzles.bin;plume_ab.bin;plume_eco.bin;ab_b.png;ab_n.png;ab_m.png;ab_ao.png;ab_e.png;eco_b.png;eco_n.png;eco_m.png;eco_ao.png;eco_e.png" />
+    <NeededData Include="burner_near_loop.wav;burner_far_loop.wav;burner_int_loop.wav;burner_eco_near_loop.wav;burner_light_ext.wav;burner_light_int.wav;burner_out_ext.wav;burner_out_int.wav;burner_eco_int_loop.wav;burner_eco_light_ext.wav;burner_eco_light_int.wav" />
+  </ItemGroup>
+  <!-- A DLL without one of them flies and says so in one line of the log only: no build may end like that. -->
+  <Target Name="CheckData" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup><MissingData Include="@(NeededData)" Condition="!Exists('$(MSBuildProjectDirectory)\..\Data\%(Identity)')" /></ItemGroup>
+    <Error Condition="'@(MissingData)' != ''" Text="plugin\Data lacks @(MissingData, ', '): see Not included in source/README.md" />
+  </Target>
 </Project>

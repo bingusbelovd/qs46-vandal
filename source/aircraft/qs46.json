@@ -764,6 +764,9 @@
   ]
  },
  "overrides": {
+  "parameters": {
+   "StandardLoadouts[9].disabled": true
+  },
   "pilot_core#Pilot": {
    "pilotType": 3
   },
@@ -1125,6 +1128,14 @@
     -0.1
    ],
    "world": true
+  },
+  {
+   "name": "hp_engine_R",
+   "parent": "engine_R"
+  },
+  {
+   "name": "hp_engine_L",
+   "parent": "engine_L"
   }
  ],
  "extraComponents": [
@@ -2573,7 +2584,9 @@
     ],
     "options": [
      "mod:qs46_gun50x2_mount.asset",
-     "mod:qs46_strip21_mount.asset"
+     "mod:qs46_strip21_mount.asset",
+     "mod:qs46_helion_mount.asset",
+     "mod:qs46_triton_mount.asset"
     ],
     "index": 8,
     "precludes": [
@@ -2640,8 +2653,28 @@
      "bomb_glide1_single"
     ],
     "index": -1
+   },
+   {
+    "name": "Engines",
+    "sockets": [
+     "hp_engine_R",
+     "hp_engine_L"
+    ],
+    "options": [
+     "mod:qs46_engine_ab_mount.asset",
+     "mod:qs46_engine_eco_mount.asset"
+    ],
+    "index": -1
    }
   ],
+  "mounts": {
+   "mod:qs46_engine_ab_mount.asset": {
+    "mass": 60
+   },
+   "mod:qs46_engine_eco_mount.asset": {
+    "mass": 85
+   }
+  },
   "standardLoadouts": [
    {
     "name": "Escort",
@@ -2649,6 +2682,7 @@
      "qs46_quad_vls12",
      "AAM3_double_internal",
      "AGM1_quad_internal",
+     null,
      null,
      null,
      null,
@@ -2668,6 +2702,7 @@
      null,
      null,
      null,
+     null,
      null
     ]
    },
@@ -2677,6 +2712,7 @@
      "qs46_quad_vls12",
      "IRMS1_internalx2",
      "AGM_heavy_internal",
+     null,
      null,
      null,
      null,
@@ -2696,6 +2732,7 @@
      null,
      null,
      null,
+     null,
      null
     ]
    },
@@ -2705,6 +2742,7 @@
      "qs46_quad_vls12",
      "IRMS1_internalx2",
      "AAM1_single_internal",
+     null,
      null,
      null,
      null,
@@ -2724,7 +2762,8 @@
      null,
      "mod:qs46_gun50x2_mount.asset",
      null,
-     "AAM3_single"
+     "AAM3_single",
+     null
     ]
    },
    {
@@ -2738,6 +2777,7 @@
      null,
      "mod:qs46_strip21_mount.asset",
      null,
+     null,
      null
     ]
    },
@@ -2747,6 +2787,7 @@
      "qs46_quad_vls12",
      "AAM3_double_internal",
      "bomb_250_glide_internal",
+     null,
      null,
      null,
      null,
@@ -2766,7 +2807,23 @@
      null,
      null,
      "bomb_500_internal",
-     "AAM3_single"
+     "AAM3_single",
+     null
+    ]
+   },
+   {
+    "name": "Laser Defense",
+    "weapons": [
+     "qs46_quad_vls12",
+     null,
+     null,
+     null,
+     null,
+     null,
+     "mod:qs46_helion_mount.asset",
+     null,
+     "AAM3_single",
+     null
     ]
    }
   ]

@@ -20,7 +20,7 @@ namespace QS46Vandal
         public float SpunUp = 0.93f;       // rpm ratio at which the rotor takes load again
         public float StopTimeout = 6f, SpinTimeout = 8f, SpoolTimeout = 20f;
         public float FoldMaxG = 3f;        // above it the blades wait
-        public float JetLeverMax = 1f;     // there is no afterburner
+        public float JetLeverMax = 1f;     // lever with the burner forbidden; an engine that has one gives its full dry thrust below 1 (Conversion.Fit)
         public float BiteS = 0.6f;         // blade force (bladeEfficiency, bladeDrag) 1 -> 0 in STOP, back in LOAD (corrected by check)
     }
 

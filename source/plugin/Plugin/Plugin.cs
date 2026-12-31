@@ -30,13 +30,9 @@ namespace QS46Vandal
             try { Log.Info("loaded", "components", ComponentAssembly().GetName().Name); }
             catch (Exception e) { Logger.LogError($"QS46Vandal.Runtime.dll could not be loaded, so components on the bundle's prefabs will be missing: {e.Message}"); }
 
+            Guard.Run("plain_version", PlainVersion.Restore);
             Harmony = new Harmony(ModInfo.Guid);
-            foreach (Type type in Assembly.GetExecutingAssembly().GetTypes().Where(t => t.GetCustomAttributes(typeof(HarmonyPatch), false).Length > 0))
-            {
-                // One by one: after a game update a single renamed method must not switch off every other patch.
-                try { Harmony.CreateClassProcessor(type).Patch(); }
-                catch (Exception e) { Logger.LogError($"patch {type.Name} failed (game update?): {e.Message}"); }
-            }
+            Guard.Run("patches", () => Patches.Apply(Harmony, Assembly.GetExecutingAssembly()));
             StartCoroutine(WaitForBlueprinter());
         }
 
@@ -65,6 +61,11 @@ namespace QS46Vandal
         {
             if (name == "rearm") return TestHooks.Rearm();
             if (name == "c75") return TestHooks.Power();
+            if (name == "engine") return TestHooks.Engine(argsJson, false);
+            if (name == "engine set") return TestHooks.Engine(argsJson, true);
+            if (name == "triton event") return TritonGate.Event(argsJson);
+            if (name == "depart") return DepartState.Describe();
+            if (name == "stock") return DepartState.Stock(string.IsNullOrEmpty(argsJson) ? 1 : (int?)Newtonsoft.Json.Linq.JObject.Parse(argsJson)["n"] ?? 1);
             Conversion c = Conversion.Live.FirstOrDefault(x => GameManager.IsLocalAircraft(x.Craft)) ?? Conversion.Live.FirstOrDefault();
             if (c == null) return "no aircraft with a conversion";
             if (name == "convert_state") return c.Progress.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
@@ -75,9 +76,9 @@ namespace QS46Vandal
                 case "tap": return c.Tap((int?)a["n"] ?? 1);
                 case "key": return c.Key((float?)a["x"] ?? 1f, (float?)a["s"] ?? 1f, (float?)a["stall"] ?? 0f);
                 case "status": return c.Describe();
-                case "home": return HomeState.Describe(AircraftDriver.Live.FirstOrDefault(d => d.Launched)?.Aircraft);
-                case "go home": { Aircraft h = AircraftDriver.Live.FirstOrDefault(d => d.Launched)?.Aircraft; if (h == null) return "none"; h.pilots[0].SwitchState(h.pilots[0].AILandingState); return HomeState.Describe(h); }
-                case "ai": return string.Join("\n", AircraftDriver.Live.Where(d => d.Launched).Select(d => AiWeapons.Describe(d.Aircraft)));
+                case "home": return HomeState.Describe(AircraftDriver.Live.FirstOrDefault(d => d.AiFlown)?.Aircraft);
+                case "go home": { Aircraft h = AircraftDriver.Live.FirstOrDefault(d => d.AiFlown)?.Aircraft; if (h == null) return "none"; h.pilots[0].SwitchState(h.pilots[0].AILandingState); return HomeState.Describe(h); }
+                case "ai": return string.Join("\n", AircraftDriver.Live.Where(d => d.AiFlown).Select(d => AiWeapons.Describe(d.Aircraft)));
                 case "track": return TestHooks.Track((float?)a["seconds"] ?? 30f);
                 case "disc": return TestHooks.Disc(c, (int?)a["mode"] ?? 0);
                 case "strip": return StripLauncher.Test(c.Craft, null);
@@ -87,10 +88,13 @@ namespace QS46Vandal
                 case "gun out": return GunBay.Test(c.Craft, true);
                 case "gun in": return GunBay.Test(c.Craft, false);
                 case "gun target gone": return GunBay.TestGone(c.Craft);
+                case "helion": case "helion out": case "helion in": case "helion set": case "helion lose": case "helion pulse": return HelionBay.Test(c.Craft, name, a);
+                case "triton": case "triton out": case "triton in": case "triton set": case "triton lose": case "triton bolt": case "triton colour": return TritonBay.Test(c.Craft, name, a);
+                case "triton draw": return TritonGate.Test(c.Craft, (int?)a["n"] ?? 300);
                 case "shade": return TestHooks.Shade(c.Craft, (string)a["cast"], (string)a["receive"], (bool?)a["on"] ?? false, (int?)a["size"] ?? 0);
                 case "rack": return RackFit.Test(c.Craft);
                 case "fx": return TestHooks.Fx(c.Craft, (string)a["off"], (string)a["on"]);
-                case "hud": return TestHooks.Hud((bool?)a["flat"]);
+                case "hud": return TestHooks.Hud((bool?)a["flat"], (bool?)a["gauges"]);
                 case "lamps": if (a["info"] != null) return LampBars.Info(); foreach (var p in a) LampBars.T[p.Key] = (float)p.Value; if (a["nvg"] != null) TestHooks.NightVisionOff(); return "lamps " + string.Join(" ", LampBars.T.Select(x => x.Key + "=" + x.Value));
                 default: return "unknown call '" + name + "'";
             }
@@ -99,7 +103,7 @@ namespace QS46Vandal
         private static void OnBundleReady()
         {
             string game = typeof(Aircraft).Module.ModuleVersionId.ToString();
-            if (ModInfo.GameMvid.Length > 0 && ModInfo.GameMvid != game) Log.Warn("game_code_changed", "game", Application.version, "note", "this version of the mod was built against another build of the game");
+            if (ModInfo.GameMvid.Length > 0 && ModInfo.GameMvid != game) Log.Info("other_game_build", "id", game);            // for reading logs only: another build of the game is no fault, what no longer fits reports itself
             if (!ModAssets.Find()) { Log.Error("bundle_missing", "bundle", ModInfo.Bundle); return; }
             int problems = ModAssets.CheckRegistry();
 
@@ -115,8 +119,12 @@ namespace QS46Vandal
             Guard.Run("carry_ready", CarriedVandal.Install);
             Guard.Run("front_bays_ready", FrontBays.Install);
             Guard.Run("gun_ready", GunFuze.OnBundleReady);
+            Guard.Run("helion_ready", HelionBay.Install);
+            Guard.Run("triton_ready", TritonBay.Install);
             Guard.Run("skins_ready", SkinMemory.OnBundleReady);
             Guard.Run("lamp_pictures", LampBars.Pictures);
+            Guard.Run("nozzles_ready", NozzleRig.Preload);
+            Guard.Run("housings_ready", Housings.Preload);
             Guard.Run("see_through", () =>
             {
                 // Putting the game's shader on a material sets its render queue back to that of solid things. A see-through rotor disc would then be drawn before the clouds and cut a hole into them.

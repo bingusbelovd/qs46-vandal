@@ -122,9 +122,12 @@ namespace QS46Vandal
         private float drawn = -1f;
         private bool held;                                   // test call "gun out"
         private bool chosen, tell;                           // see Tell
+        private readonly Latecomers latecomers = new Latecomers();
         private float lastShot = -9f;
         private float drag;                                  // N, see OutsideDrag
         private float asked = -9f;                           // trigger pulled, also while folded
+        private bool refused;                                // the player has been told that it is too fast
+        private float refusedAt = -9f;
         private Unit seen;                                   // see FirstLook
         private float looked = -9f;
         private string word;
@@ -239,7 +242,7 @@ namespace QS46Vandal
         {
             if (!GameManager.IsLocalAircraft(craft) || craft.weaponManager == null) return;
             bool mine = craft.weaponManager.currentWeaponStation == station;
-            if (mine && (tell || !chosen)) craft.weaponManager.TargetListChanged();
+            if (latecomers.Tell(craft) || mine && (tell || !chosen)) craft.weaponManager.TargetListChanged();
             chosen = mine; tell = false;
         }
 
@@ -247,11 +250,20 @@ namespace QS46Vandal
         private const float Unasked = 125f;
         /// <summary>m/s: faster than this, guns that are the only weapon aboard, so always selected, fold in while there is nothing to shoot at; a mark or the trigger brings them out.</summary>
         private const float Alone = 100f;
+        /// <summary>m/s: faster than this no gun swings out, not even one the player has selected. Only a burner gets there, or a dive; the arm would come out into 3 to 5 g of wind.</summary>
+        private const float Fastest = 236f;
 
         private bool Wanted()
         {
             bool player = craft.Player != null && craft.weaponManager != null, selected = player && craft.weaponManager.currentWeaponStation == station;
             float more = craft.LocalSim ? 0f : 10f;           // the others measure the speed a little differently; guns folded only there would swallow the shots, guns out only there do no harm
+            if (player && way <= 0f && craft.speed > Fastest + more)
+            {
+                if (selected && (!refused || asked > refusedAt + 3f)) { refused = true; refusedAt = Time.timeSinceLevelLoad; Hud.Say(Conversion.Of(craft), "SLOW TO " + Hud.Speed(Fastest) + " FOR GUN"); }      // once, and again when the trigger is pulled
+                refused &= selected;
+                return false;
+            }
+            refused = false;
             if (selected && (craft.weaponStations.Count > 1 || craft.speed < Alone + more || station.GetStationTarget() != null || Time.timeSinceLevelLoad - Mathf.Max(lastShot, asked) < set.lingering)) return true;
             if (player && !selected && way <= 0f && craft.speed > Unasked + more) return false;
             Unit t = turret.GetTarget();                                                                     // not selected: the game's "engage at will"
@@ -351,18 +363,32 @@ namespace QS46Vandal
             s.Muzzle.rotation = Quaternion.FromToRotation(barrel.forward, way) * s.Muzzle.rotation;
         }
 
+        /// <summary>The solver of another turret of ours that shall have the same first look, and what it saw last.</summary>
+        internal sealed class Eye { public AimSolver Solver; public Unit Seen; public float Looked = -9f; }
+        internal static readonly List<Eye> Eyes = new List<Eye>();
+
         /// <summary>
         /// The game takes the target's acceleration from its speed one physics step ago, and keeps that speed when the target changes or while the turret was folded. The first step then sees a jump, and the lead is far off for about a second
         /// and a half, the more the longer the round flies: with a helicopter crossing at 60 m/s, 2 km away, up to 200 m. At its first look at a target our solver starts from the target's own speed. All other turrets of the game stay as they are.
+        /// The Triton's turret has the same trouble and hands in its solver as an <see cref="Eye"/>.
         /// </summary>
         [HarmonyPatch(typeof(AimSolver), nameof(AimSolver.GetAimVector))]
         private static class FirstLook
         {
             private static void Prefix(AimSolver __instance, Unit ___currentTarget, ref Vector3 ___targetVelPrev, ref Vector3 ___targetAccelSmoothed, ref Vector3 ___targetAccelSmoothingVel, ref float ___lastSim)
             {
-                if (Live.Count == 0 || ___currentTarget == null) return;
+                if (Live.Count == 0 && Eyes.Count == 0 || ___currentTarget == null) return;
                 try
                 {
+                    foreach (Eye e in Eyes)
+                    {
+                        if (!ReferenceEquals(e.Solver, __instance)) continue;
+                        if (ReferenceEquals(e.Seen, ___currentTarget) && Time.timeSinceLevelLoad - e.Looked <= .1f) return;
+                        ___targetVelPrev = ___currentTarget.rb != null && ___currentTarget.speed >= 1f ? ___currentTarget.rb.linearVelocity : Vector3.zero;
+                        ___targetAccelSmoothed = ___targetAccelSmoothingVel = Vector3.zero;
+                        ___lastSim = -100f;
+                        return;
+                    }
                     foreach (GunBay b in Live.Values)
                     {
                         if (b.turret == null || !ReferenceEquals(Stock.Solver(b.turret), __instance)) continue;
@@ -379,7 +405,8 @@ namespace QS46Vandal
             // An empty answer: our side does not know where the target is, the solver has not looked at it. Its first look is still to come.
             private static void Postfix(AimSolver __instance, Unit ___currentTarget, Vector3 __result)
             {
-                if (Live.Count == 0 || __result == Vector3.zero) return;
+                if (Live.Count == 0 && Eyes.Count == 0 || __result == Vector3.zero) return;
+                foreach (Eye e in Eyes) if (ReferenceEquals(e.Solver, __instance)) { e.Seen = ___currentTarget; e.Looked = Time.timeSinceLevelLoad; return; }
                 foreach (GunBay b in Live.Values)
                     if (b.turret != null && ReferenceEquals(Stock.Solver(b.turret), __instance)) { b.seen = ___currentTarget; b.looked = Time.timeSinceLevelLoad; return; }
             }

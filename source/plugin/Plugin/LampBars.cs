@@ -161,7 +161,7 @@ namespace QS46Vandal
             Apply(cam, Vector3.Distance(cam.transform.position, transform.position));
         });
 
-        private static float Night()
+        internal static float Night()
         {
             LevelInfo l = NetworkSceneSingleton<LevelInfo>.i;
             return l == null ? .5f : 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.05f, .75f, l.GetAmbientLight()));

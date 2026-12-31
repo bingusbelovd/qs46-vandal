@@ -22,10 +22,14 @@ namespace QS46Vandal
         public readonly ConvertSequencer Seq = new ConvertSequencer(new ConvertConfig());
         public Aircraft Craft { get; private set; }
         public AircraftDriver Driver { get; private set; }
-        /// <summary>What the pilot of a launched aircraft wants (HomeState): 2 jet, 1 aeroplane on rotors, 0 hover.</summary>
+        /// <summary>What the game's pilot wants (HomeState, DepartState): 2 jet, 1 aeroplane on rotors, 0 hover.</summary>
         public int AiWish = 2;
         public RotorUnit[] Rotors { get; private set; }
         public JetUnit[] Jets { get; private set; }
+        /// <summary>The engine of the loadout, as far as flying is concerned.</summary>
+        public EngineTuning Engine { get; private set; } = EngineTuning.Standard;
+        /// <summary>The lever may light the burner now.</summary>
+        public bool BurnerReady { get; private set; }
         public ConvertNet Net { get; private set; }
         public Nacelles Tilt { get; private set; }
         public WingFold Wings { get; private set; }
@@ -65,7 +69,7 @@ namespace QS46Vandal
             c.Craft = a; c.Driver = driver;
             float X(Component t) => a.transform.InverseTransformPoint(t.transform.position).x;
             c.Rotors = props.OrderBy(X).Select(p => new RotorUnit(p, X(p) > 0f)).ToArray();
-            c.Jets = jets.OrderBy(X).Select(j => new JetUnit(j, motors.OrderBy(m => Mathf.Abs(X(m) - X(j))).FirstOrDefault())).ToArray();
+            c.Jets = jets.OrderBy(X).Select(j => new JetUnit(j, motors.OrderBy(m => Mathf.Abs(X(m) - X(j))).FirstOrDefault(), X(j) > 0f)).ToArray();
             c.Net = a.GetComponent<ConvertNet>();
             c.Tilt = new Nacelles(driver);
             c.Wings = new WingFold(driver);
@@ -86,7 +90,7 @@ namespace QS46Vandal
                 a.GetInputs().customAxis1 = 1f - c.Tilt.Angle / 90f;
             }
             // a late joiner learns the height only with the first position
-            if (!a.LocalSim) a.onSpawnedInPosition += () => { if (a.radarAlt > 5f && !c.Seq.Stopped) foreach (RotorUnit r in c.Rotors) r.AtSpeed(); };
+            if (!a.LocalSim) a.onSpawnedInPosition += c.InAir;
             Live.Add(c);
             Log.Event("conversion", "unit", a.persistentID.Id, "rotors", c.Rotors.Length, "can_fold", c.Rotors.All(r => r.CanFold), "motors", motors.Count, "net", c.Net != null, "local", a.LocalSim);
             return c;
@@ -116,6 +120,22 @@ namespace QS46Vandal
 
         private void OnDestroy() => Live.Remove(this);
 
+        /// <summary>Another engine in both nacelles (AircraftDriver.SetEngine). Both or none: with a burner on one side only the aircraft would roll over. False: it could not be done, and the standard engines are in.</summary>
+        public bool Fit(EngineTuning e)
+        {
+            bool done = false;
+            Guard.Run("engine_fit", () => { foreach (JetUnit j in Jets) j.Fit(e); done = true; });
+            if (!done)
+            {
+                e = EngineTuning.Standard;
+                Guard.Run("engine_standard", () => { foreach (JetUnit j in Jets) j.Fit(e); });
+                Log.Error("engine_not_fitted", "unit", Craft.persistentID.Id);
+            }
+            Engine = e;
+            Seq.Cfg.JetLeverMax = e.Burner ? EngineTuning.DryEnd : 1f;
+            return done;
+        }
+
         /// <summary>The game measures the height from the wheels, not from the middle of the aircraft.</summary>
         public bool OnGround => Craft.radarAlt < 0.6f && Craft.speed < 60f;
         /// <summary>Rolling backwards on the wheels the full brake would throw it on its tail.</summary>
@@ -129,7 +149,8 @@ namespace QS46Vandal
 
         private void Step()
         {
-            if (Craft == null || Craft.disabled) return;
+            if (Craft == null) return;
+            if (Craft.disabled) { Abandoned(); return; }
             ControlInputs pilot = Craft.GetInputs();
             float dt = Time.fixedDeltaTime;
             mass = Craft.GetMass();
@@ -150,7 +171,13 @@ namespace QS46Vandal
             // way back: the jets hold the speed under the limit of the turning blades. On the ground they never push
             float jetLever = OnGround ? 0f : Seq.WantJet ? lever : lever * Mathf.Clamp((MaxBackSpeed + 15f - Craft.speed) / 25f, 0.1f, 1f);
             foreach (RotorUnit r in Rotors) r.Write(Seq, pilot, Craft, lever);
-            foreach (JetUnit j in Jets) { j.Limit = OneJet(j); j.Gate = Wings.Quick != null ? Wings.Quick.Thrust : 1f; j.Write(Seq, jetLever); }
+            // Only with folded blades, with both jets, and for players: the game's AI holds the lever at the end nearly all the time and would be dry after five minutes. Whether a player flies it is sent with the aircraft, so all machines agree.
+            bool both = Runs(Jets[0]) && Runs(Jets[1]);
+            BurnerReady = Engine.Burner && Seq.BurnerFree && both && !OnGround && Jets[0].Sound && Jets[1].Sound && Craft.playerRef.Valid();
+            bool light = BurnerReady && Jets[0].Turning && Jets[1].Turning;                                  // both at once, or none
+            foreach (JetUnit j in Jets) { j.Limit = OneJet(j); j.Gate = Wings.Quick != null ? Wings.Quick.Thrust : 1f; j.Write(Seq, jetLever, pilot, Craft, light, both); }
+            TellEngines();
+            if (GameManager.IsLocalAircraft(Craft)) BurnerMarks.Show(BurnerReady);
             Tilt.Step(this, pilot, dt);
             Wings.Step(this, dt);
             pins.Step(Wings.Spread, dt);
@@ -158,6 +185,17 @@ namespace QS46Vandal
             Wall();
             if (Craft.LocalSim) Net?.Tell(State());
             Report();
+        }
+
+        /// <summary>For the picture and the sound of the engines, on every machine.</summary>
+        private void TellEngines() { for (int i = 0; i < Jets.Length; i++) Jets[i].Tell(Driver.Engines[i]); }
+
+        /// <summary>Destroyed, or left by its pilot. The game keeps such an aircraft for half a minute, and its engines run on: the flame must not stand behind a wreck.</summary>
+        private void Abandoned()
+        {
+            BurnerReady = false;
+            foreach (JetUnit j in Jets) j.Abandon();
+            TellEngines();
         }
 
         private void Update() => Guard.Run("conversion_pose", () => { if (Craft != null) foreach (RotorUnit r in Rotors) r.Pose(Seq); });
@@ -180,17 +218,17 @@ namespace QS46Vandal
         public static float Apart = 0.15f;
 
         /// <summary>
-        /// Thick wings and round nacelles: from Mach .6 on the drag climbs steeply, so that not even a dive from height reaches the speed of sound (v18/dive.py: at most .91, loaded and straight down).
-        /// Level flight ends before that and does not feel it. Only on the machine that flies.
+        /// Thick wings and round nacelles: with the standard engines the drag climbs steeply from Mach .6 on, so that not even a dive from height reaches the speed of sound (v18/dive.py: at most .91, loaded and straight down).
+        /// Level flight ends before that and does not feel it. An engine with a burner is made to go through it: there the wall stands behind its top speed. Only on the machine that flies.
         /// </summary>
         private void Wall()
         {
             if (!Craft.LocalSim || Craft.speed < 150f) return;
             Vector3 air = Craft.rb.linearVelocity - Craft.GetWindVelocity();
-            float v = air.magnitude, x = Mathf.InverseLerp(WallFrom, WallFull, v / LevelInfo.GetSpeedOfSound(Craft.GlobalPosition().y));
+            float v = air.magnitude, x = Mathf.InverseLerp(Engine.WallFrom, Engine.WallFull, v / LevelInfo.GetSpeedOfSound(Craft.GlobalPosition().y));
             if (x > 0f) Craft.rb.AddForce(-0.5f * Craft.airDensity * v * WallArea * x * x * air);
         }
-        public static float WallFrom = 0.6f, WallFull = 0.92f, WallArea = 7f;      // Mach, Mach, m2
+        public static float WallArea = 7f;                         // m2, drag coefficient x area, all of it
 
         /// <summary>One live jet far out on the wing: no more thrust than the tail can hold straight.</summary>
         private float OneJet(JetUnit j)
@@ -202,6 +240,8 @@ namespace QS46Vandal
         }
         public static float YawHold = 1.7f;                        // N of one-sided thrust per Pa of dynamic pressure; from the flight page
         private static bool Alive(JetUnit j) => j.Jet.GetRPM() > 0.5f * j.Jet.GetMinRPM();
+        /// <summary>Known in the moment of the hit; the revolutions take a second or two to tell, and the other burner would push alone that long.</summary>
+        private static bool Runs(JetUnit j) => !j.Dead && j.Jet.enabled && Alive(j);
 
         // ---- the machine that flies ----------------------------------------------------------------------------------
 
@@ -215,7 +255,7 @@ namespace QS46Vandal
             if (Craft.Player == null)
             {
                 Hand = null;
-                if (!Driver.Launched) { Seq.WantJet = false; return; }                                     // no AI pilot flies the change, but for those we launch
+                if (!Driver.AiFlown) { Seq.WantJet = false; return; }                                      // no AI pilot flies the change, but for those that LaunchState or DepartState has started
                 Wish = AiWish;
                 Seq.WantJet = AiWish == 2 || Seq.WantJet && Seq.Stage == Stage.Jet && Craft.speed > MaxBackSpeed;
                 return;
@@ -400,7 +440,7 @@ namespace QS46Vandal
             if (Wish == 2) held = false;                                                                   // not in the step in which the player has just asked for the rotors
             if (Seq.Stage != Stage.Jet) { autoSince = 0f; return; }
             Vector3 along = Craft.rb.linearVelocity.normalized;
-            float losing = Mathf.Clamp(Vector3.Dot(smooth, along) + GunBay.Braking(Craft) / mass, -6f, 0f);           // without the part of the guns: that fades before it gets too slow for the wing
+            float losing = Mathf.Clamp(Vector3.Dot(smooth, along) + (GunBay.Braking(Craft) + HelionBay.Braking(Craft) + TritonBay.Braking(Craft)) / mass, -6f, 0f);           // without the part of the guns: that fades before it gets too slow for the wing
             bool land = v < low && pilot.throttle <= 0.35f, save = v + losing * 6.5f < 0.9f * low, gear = Craft.gearDeployed && v < MaxBackSpeed;
             autoSince = land ? autoSince + dt : 0f;
             if (autoSince > 1f || save || gear) { autoSince = 0f; Wish = Math.Min(Wish, 1); Seq.WantJet = false; Log.Event("auto", "to", "rotor", "v", v, "why", save ? "slow" : gear ? "gear" : "landing"); }
@@ -421,7 +461,7 @@ namespace QS46Vandal
             {
                 placed = true;
                 Seq.Snap(jet, stage, d.Fold / 250f);
-                if (Craft.radarAlt > 5f && !Seq.Stopped) foreach (RotorUnit r in Rotors) r.AtSpeed();
+                InAir();
                 if (stage == Stage.Jet && Wings.Share <= 0.5f) { Nacelles.Place(Craft.GetComponent<TiltDriver>(), Nacelles.Forward); Craft.GetInputs().customAxis1 = 1f; }       // folded blades beside an upright nacelle would pass through the wing
                 Log.Event("remote_placed", "unit", Craft.persistentID.Id, "stage", stage, "jet", jet);
                 return;
@@ -431,6 +471,17 @@ namespace QS46Vandal
             if (!off) { lateSince = -1f; return; }
             if (lateSince < 0f) lateSince = Time.time;
             else if (Time.time - lateSince > (stage == Stage.Rotor ? 4f : 2f)) { lateSince = -1f; Seq.Snap(jet, stage, d.Fold / 250f); if (!Seq.Stopped) foreach (RotorUnit r in Rotors) r.AtSpeed(); }
+        }
+
+        /// <summary>
+        /// A copy first seen in the air: what drives it runs already. The game starts its engines at 0 rpm, because the height is not known yet; the burners of a jet would stay dark for seven seconds. Called with the first position and with the first state,
+        /// whichever comes first; the later one knows both.
+        /// </summary>
+        private void InAir()
+        {
+            if (Craft.radarAlt <= 5f) return;
+            if (!Seq.Stopped) foreach (RotorUnit r in Rotors) r.AtSpeed();
+            if (Seq.JetsRun) foreach (JetUnit j in Jets) j.AtSpeed();
         }
 
         private ConvertNet.Data State() => new ConvertNet.Data

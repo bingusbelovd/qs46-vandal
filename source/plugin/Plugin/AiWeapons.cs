@@ -43,6 +43,7 @@ namespace QS46Vandal
         private const float Behind = 1500f, Before = 1000f, Lost = 4000f;                           // m along the way of the C-75
         private const float Leash = 10000f;                         // m from the C-75: what an escort goes for; its longest missile reaches as far
         private const string EscortMount = "IRMS1_internalx2";      // only the Escort package has it (v14/DECISIONS.md)
+        private const string EscortLaser = "qs46_helion";           // the laser package stays with its C-75 too, to keep missiles off it
 
         // ---- passes with the guns
         private const float Spare = 120f, PullsUp = 30f, Reacts = .5f;                             // m that stay below it; m/s2 it was seen to pull out with, 31 to 39; s until it does
@@ -83,7 +84,7 @@ namespace QS46Vandal
         internal static void Arm(AircraftDriver driver)
         {
             Aircraft a = driver != null ? driver.Aircraft : null;
-            if (a == null || !a.IsServer || !driver.Launched || a.Player != null || Of(a) != null) return;
+            if (a == null || !a.IsServer || !driver.AiFlown || a.Player != null || Of(a) != null) return;
             a.gameObject.AddComponent<AiWeapons>().Begin(a);
         }
 
@@ -99,9 +100,10 @@ namespace QS46Vandal
                 else if (s.WeaponInfo.gun && s.HasTurret()) gun = s;
             }
             if (gun != null) strafe = Strafe(gun.WeaponInfo);
-            foreach (HardpointSet set in a.weaponManager.hardpointSets) escort |= set.mount.WeaponMount != null && set.mount.WeaponMount.jsonKey == EscortMount;
+            foreach (HardpointSet set in a.weaponManager.hardpointSets) escort |= set.mount.WeaponMount != null && (set.mount.WeaponMount.jsonKey == EscortMount || set.mount.WeaponMount.jsonKey == EscortLaser);
             a.onRegisterMissile += Leaves;
             Live.Add(this);
+            Steered.PutBefore(this);
             Seldom();
             Log.Event("ai_armed", "unit", a.persistentID.Id, "quads", quads != null ? quads.Ammo : 0, "gun", gun != null, "escort", escort, "c75", carrier != null, "stations", a.weaponStations.Count);
         }
@@ -435,17 +437,38 @@ namespace QS46Vandal
         /// The last word on where to: the turn that lets a round meet a missile. The height stays the game's, so it still goes low before a radar missile.
         /// And with a gun in hand the game's autopilot steers the barrel to its goal, not the aircraft. Ours is in a turret and is there already, so the aircraft would fly on as it is and drift off in height. Then its way is steered, as in the modes
         /// without a gun.
+        /// It stands before the game's autopilot on this one aircraft and hands everything on. A patch on AutopilotPlane.AutoAim would change that method for the aircraft of all mods, some of which patch it themselves.
         /// </summary>
-        [HarmonyPatch(typeof(AutopilotPlane), nameof(AutopilotPlane.AutoAim))]
-        private static class Steered
+        private sealed class Steered : Autopilot
         {
-            private static void Prefix(AutopilotPlane __instance, ref GlobalPosition toDestination, ref bool aimVelocity, ref bool followTerrain, ref float altitudeHold)
+            private Autopilot game;
+            private AiWeapons w;
+
+            public override void Awake() { }                        // the base would sign itself in at the aircraft and start controllers that have no values here
+
+            internal static void PutBefore(AiWeapons w)
             {
-                AiWeapons w = flying;
-                if (w is null || !ReferenceEquals(__instance.aircraft, w.craft) || !w.Fights) return;
+                Autopilot game = w.craft.autopilot;
+                if (game == null || game is Steered) return;
+                Steered s = w.gameObject.AddComponent<Steered>();
+                s.game = game; s.w = w; s.aircraft = w.craft; s.terrainWarning = game.GetTerrainWarningSystem();
+                w.craft.autopilot = s;
+            }
+
+            private void OnDestroy() { if (aircraft != null && ReferenceEquals(aircraft.autopilot, this)) aircraft.autopilot = game; }
+
+            public override void AutoAim(GlobalPosition to, bool aimVelocity, bool ignoreCollisions, bool runwayAlign, float effort, float bankAllowed, bool followTerrain, float altitudeHold, Vector3 targetVelocity)
+            {
+                if (ReferenceEquals(flying, w) && w.Fights) Steer(ref to, ref aimVelocity, ref followTerrain, ref altitudeHold);
+                game.AutoAim(to, aimVelocity, ignoreCollisions, runwayAlign, effort, bankAllowed, followTerrain, altitudeHold, targetVelocity);
+                destination = game.GetDestination();
+            }
+
+            private void Steer(ref GlobalPosition to, ref bool aimVelocity, ref bool followTerrain, ref float altitudeHold)
+            {
                 if (w.aside != Vector3.zero)
                 {
-                    toDestination = w.craft.GlobalPosition() + w.aside * 10000f;
+                    to = w.craft.GlobalPosition() + w.aside * 10000f;
                     aimVelocity = true;
                 }
                 else if (w.gun != null && w.craft.weaponManager.currentWeaponStation == w.gun)
@@ -454,7 +477,7 @@ namespace QS46Vandal
                     try
                     {
                         if (!w.RunsOut()) return;
-                        toDestination = w.craft.GlobalPosition() + w.runsTo * 10000f;
+                        to = w.craft.GlobalPosition() + w.runsTo * 10000f;
                         followTerrain = true;
                         altitudeHold = RunOutHeight;
                     }
@@ -462,6 +485,11 @@ namespace QS46Vandal
                 }
                 else w.runsOut = false;
             }
+
+            public override void AutoAim(GlobalPosition to, float altitudeHold, Vector3 aimDirection, Vector3 targetVelocity, bool followTerrain) => game.AutoAim(to, altitudeHold, aimDirection, targetVelocity, followTerrain);
+            public override void BoresightAim(GlobalPosition to, float desiredHeight) => game.BoresightAim(to, desiredHeight);
+            public override void Hover(GlobalPosition to, float altitudeHold, Vector3 aimDirection) => game.Hover(to, altitudeHold, aimDirection);
+            public override void AutoLand(GlobalPosition to, float heightAboveGlideslope, float touchdownDist, float altitudeHold) => game.AutoLand(to, heightAboveGlideslope, touchdownDist, altitudeHold);
         }
 
         /// <summary>

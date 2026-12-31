@@ -409,6 +409,10 @@ namespace QS46Vandal
                 if (!string.IsNullOrEmpty(key) && !Encyclopedia.WeaponLookup.TryGetValue(key, out m)) Log.Error("carry_mount_missing", "package", settings.package, "mount", key);
                 load.mounts.Add(new Loadout.Mount(m));                                  // an entry for every set, or the game replaces the whole load by its default
             }
+            // The packages name the weapons only. The set of the engines is the last one and stays empty: without a pilot aboard no burner would ever be lit.
+            int sets = Definition.unitPrefab.GetComponent<Aircraft>().weaponManager.hardpointSets.Length;
+            while (load.mounts.Count < sets) load.mounts.Add(Loadout.Mount.Empty);
+            EngineChoice.TakeOut(load);
             dropping = craft;
             try
             {

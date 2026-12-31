@@ -4,7 +4,8 @@ A fast unmanned VTOL aircraft for escort, interception and attack duties. 30 mil
 In flight the blades stop, fold back along the nacelles, and the jets inside the nacelles take over.
 
 INSTALL
-  Needs BepInEx 5 and Blueprinter 2.2.1 or newer. Put the folder "qs46" into BepInEx\plugins. In multiplayer everyone needs the mod.
+  Needs BepInEx 5 and Blueprinter 2.2.1 or newer. Put the folder "qs46" into BepInEx\plugins. In multiplayer everyone needs the same version of this mod
+  and of Blueprinter; otherwise the game says "Incorrect version" or does not show the lobby.
   Tested with game version 0.35.4.
 
 FLYING IT (keys as in the game's own settings)
@@ -25,8 +26,19 @@ FLYING IT (keys as in the game's own settings)
   A tap always wins over the automatic change: it waits until your flight fits again.
   Hold flight assist = auto hover (below 60 m/s; needs rotors, not jets).
   Going back to rotors needs less than 130 m/s; the screen says "SLOW TO ..." until then. Throttle fully closed opens the air brakes.
-  Top speed is about 650 km/h in level flight, about 450 with the twin 50mm guns out. In a dive it gets faster, but never supersonic.
+  Top speed with the Standard engines is about 650 km/h in level flight, about 450 with the twin 50mm guns out. In a dive it gets faster, but never supersonic.
+     The two engine upgrades reach about 1,300 km/h, see ENGINES.
   The jet step is refused with the gear down, with a damaged rotor or a dead engine, and while too slow to fly on the wing alone.
+
+ENGINES (the row "Engines" at the end of the loadout menu)
+  Standard: free. About 650 km/h, no afterburner.
+  Afterburner, 10 million: about 1,300 km/h at 1,500 m. Thirsty: with the burner on, a full tank lasts about four and a half minutes.
+  Afterburner + Economizer, 25 million: just as fast on half the fuel, about nine minutes a tank. Without the burner it uses less than Standard.
+     Its nozzles swivel up to 6 degrees with the stick, so it turns a little tighter.
+  The burner lights in jet flight in the last tenth of the throttle; the screen shows "AB" and how far it is open. Up to there both fly like Standard.
+  It makes the aircraft much easier to see for heat seekers: ease off the throttle before you drop flares.
+  It does not light on rotors or with one engine dead.
+  Both upgrades have their own rotor housings and larger nozzles, so you can see which engines an aircraft has.
 
 FOLDING THE WINGS
   Standing on the ground or on deck, throttle closed: Custom Axis 1 down. Up spreads them again. Not below 15 % fuel.
@@ -53,13 +65,26 @@ WEAPONS (the bay doors open by themselves when you fire)
          Select another weapon and they fold in a few seconds later. If they are your only weapon, they fold in by themselves above about 360 km/h; mark a target or pull the trigger and they come out.
       AGM-48 Strip Launcher: 21 AGM-48 in three metal strips of seven. The strips slide out of the left side, step on by one after each shot and stay out until you stop.
          Several targets marked: press the trigger once, one round goes to each; keep holding and the salvo repeats. With one target or none, hold for steady fire.
-      Both stay in with the gear down or on the ground.
+      Triton Laser Chaingun, 75 million: event content. Only missions that allow it have the Triton, as the last choice of the Combined Bay. Elsewhere the menu does not list it.
+         Mission makers: in the mission editor, under "Mission Parameters", tick "Allow Event Content" and save the mission.
+         If you start or host a mission, you can tick it there too: "Customize Mission", then "Mission Parameters". It also allows the game's own event weapons.
+         Two heads fold out of the side doors and fire in turn, 15 bolts of light a second. They go through all but the heaviest armor and lose nothing on the way. Every bolt ends after 11 km.
+         It is a gun: the bolts fly at 3,000 m/s. The heads lead the target by themselves, up to 45 degrees to the side and 25 up and down.
+         Best against vehicles, helicopters, boats and buildings. A frigate takes about ten full banks. Poor against missiles.
+         Two or more targets locked: each head takes one of its own, those locked first. When only one is left in reach, both take that. The rate stays 15 a second in all.
+         When the last locked enemy is gone, it stops. Let go of the trigger and pull it again to fire on.
+         The capacitor bank holds 10 seconds of fire and refills in 25. It does not charge while you fire. Emptied, it locks for five seconds.
+         After about eight full banks the refill gets slow until you rearm or pause.
+         It comes out only while it is selected, below 850 km/h, and is a brake while it is out: with the Standard engines about 520 km/h is all you get.
+         Computer pilots do not pick it.
+      All three stay in with the gear down or on the ground.
   Wing root pylons (with every bay load): 20mm or 12.7mm gun pod, rocket pod, IRM-S2, MMR-S3, AAM-29 Scythe, PAB-250, its glide version or a small glide bomb each side
   Good loads to set by hand:
      Gunship:       twin 50mm guns, IRM-S2 on the pylons        Tank hunter:  strip launcher, IRM-S2 on the pylons
      Medium range:  IRM-S1 inside, MMR-S3 outside and on pylons  Heavy strike: GPO-500 x1 in the heavy racks, IRM-S2 on the pylons
   With full tanks these are over the take-off weight: GPO-500 x2 with anything on the pylons, and the twin guns or PAB-250 x3 with the glide PAB-250 on the pylons; the menu warns you.
-  All weapons except the Interceptor Quadcopter, the 50mm guns and the strip rack are the game's own.
+     An engine upgrade weighs 120 to 170 kg. With one, the twin guns or the Triton with either PAB-250 on the pylons are over it too.
+  All weapons except the Interceptor Quadcopter, the 50mm guns, the Triton and the strip rack are the game's own.
 
 CARGO
   Left / Right Bay Cargo (instead of the bay weapons; the nose tubes and pylons stay loaded):
@@ -83,7 +108,7 @@ LAUNCH FROM THE C-75 MERCATOR
      With one pair of GX-5 a full charge gives about 7 seconds of laser. Below 2,000 kJ the beam does nothing, so let go of the trigger.
      Charging it fully takes about 2.5 minutes at cruising speed with the radar off (R), or a bit over 3 minutes at full throttle with the radar on. At cruising speed with the radar on it hardly charges.
      Rear Drop Bays and Custom Cargo do not fit beside it. If you choose Custom Cargo, the forward bays are emptied.
-     Standing still near an ammunition truck, a munitions container or an ammunition store, the C-75 loads a new one by itself, for the full price (31 to 34 million). Pallets are too small.
+     Standing still near an ammunition truck, a munitions container or an ammunition store, the C-75 loads a new one by itself, for the full price (31 to 37 million). Pallets are too small.
   The Vandal spreads its wings in under two seconds, lights its jets and fights by itself.
      It waits about three minutes for new targets, then flies to the nearest landing pad or deck of your side and lands.
      The Escort stays with the C-75 while its fuel lasts and attacks only what comes within 10 km of it. It waits at most 6 km above the ground. A C-75 faster than about 600 km/h leaves it behind.
@@ -96,9 +121,17 @@ FLIGHT VIEW
   If you prefer the old view without it: ShowAirframe = false in BepInEx\config\bingusmybeloved.qs46.cfg, then restart the game.
 
 GOOD TO KNOW
-  AI pilots fly only Vandals dropped from a C-75. Everywhere else it is for players.
+  AI pilots fly the Vandal too: those dropped from a C-75, and those the game takes from a side's stock. They take off from landing pads and ships by themselves, always with Standard engines.
+     They need open sky above the pad and a free way out. Where there is none, the game puts no AI Vandal there. If a start fails, that pad gets no other for five minutes.
 
 CHANGES
+  1.7.0  New weapon for the Combined Bay: the Triton, a 3 MW laser chaingun with two fold-out heads. 75 million, only in missions that allow event content.
+         It fires 15 bolts a second, out to 11 km. With two or more targets locked, each head fires at one of its own.
+  1.6.0  Engines can be chosen in the loadout menu: Standard (free), Afterburner (10 million) and Afterburner + Economizer (25 million). About 1,300 km/h with the burner on.
+         Both upgrades have their own rotor housings, larger nozzles, flames and sounds. The Economizer's nozzles swivel a little with the stick.
+         Fixed: the mod could stop other Blueprinter mods from loading correctly. If a part of it does not fit your game, it now steps back completely.
+         Fixed: AI Vandals could stay on the pad. They now take off by themselves.
+  1.5.2  No more false "old version" messages from Blueprinter, BepInEx or the mod itself when nothing is wrong. A mod really made for another game version is still listed.
   1.5.1  Much stronger landing gear in front: it holds when the nose touches down first, when you brake hard on landing and over a kerb. The main legs hold a little more too.
          The twin 50mm guns are a heavy brake while they are out: top speed about 450 km/h instead of 650, slower than a Tarantula. Folded in they cost nothing.
          So that they do not brake you unasked, guns you have not selected stay folded above about 450 km/h.

@@ -13,7 +13,7 @@ namespace QS46Vandal
     /// its rounds and the fuze word, on the side of the doors it comes out of; the strip as 21 cells that go dark one by one; the names of the heavy racks; a mark under each wing root for the pylons.
     /// Everything is made from the panel's own boxes and plain bars in the panel's own colours. Asks ten times a second, writes only what has changed.
     /// </summary>
-    internal sealed class StoresPanel : MonoBehaviour
+    internal sealed partial class StoresPanel : MonoBehaviour
     {
         /// <summary>The gun from the side, muzzle left: x, y of the middle, width, height, in the units of its box (164 x 100).</summary>
         private static readonly float[,] gunBars =
@@ -99,6 +99,9 @@ namespace QS46Vandal
             // As the pilot's front view shows it: the strip leaves to our left, which is on the right here. Rounds go from the outer column inwards, in each from below to above.
             for (int i = 0; i < 21; i++) stripBox.Bars.Add(Bar(stripBox.Root.transform, (3 - i / 3) * 21f, -14f + i % 3 * 12.5f, 16f, 8f));
             stripBox.Bars.Add(Bar(stripBox.Root.transform, 0f, 19f, 146f, 2f));                               // the rail
+
+            BuildHelion(outerR, innerR, innerL, outerL, shared);
+            BuildTriton(outerR, innerR, innerL, outerL, shared);
 
             holds = new[] { view.Find("hardpoint3").GetComponent<Image>(), view.Find("hardpoint5").GetComponent<Image>() };
             innerMarks = new[] { (RectTransform)view.Find("hardpoint2"), (RectTransform)view.Find("hardpoint6") };
@@ -206,6 +209,8 @@ namespace QS46Vandal
                 stripBox.Paint(n > 0 ? good : bad);
                 Paint(holds, n > 0 ? good : bad);
             }
+            else if (helion != null) RefreshHelion(good, bad);
+            else if (triton != null) RefreshTriton(good, bad);
             for (int side = 0; side < pylonMarks.Length; side++)
             {
                 if (shown[3 + side] == null) continue;
@@ -241,25 +246,29 @@ namespace QS46Vandal
             GameObject store = shown[0];
             gun = store != null ? store.GetComponent<GunBay>() : null;
             strip = store != null ? store.GetComponent<StripLauncher>() : null;
+            helion = store != null ? store.GetComponent<HelionBay>() : null;
+            triton = store != null ? store.GetComponent<TritonBay>() : null;
             bool racks = shown[1] != null || shown[2] != null;
             bool twin = gun != null && gun.Twin;
             gunBox.Root.SetActive(gun != null);
             gunBoxL.Root.SetActive(twin);
             stripBox.Root.SetActive(strip != null);
-            foreach (GameObject b in rightBoxes) b.SetActive(gun == null);
-            foreach (GameObject b in leftBoxes) b.SetActive(strip == null && !twin);
+            LayHelion();
+            LayTriton();
+            foreach (GameObject b in rightBoxes) b.SetActive(gun == null && helion == null && triton == null);
+            foreach (GameObject b in leftBoxes) b.SetActive(strip == null && !twin && helion == null && triton == null);
             rightTitle.text = racks ? "R.HEAVY" : "R.INNER";
             leftTitle.text = racks ? "L.HEAVY" : "L.INNER";
             for (int i = 0; i < innerMarks.Length; i++) innerMarks[i].anchoredPosition = new Vector2((i == 0 ? -1f : 1f) * (racks ? 37f : 28f), innerMarks[i].anchoredPosition.y);
             foreach (GameObject m in outerMarks) m.SetActive(!racks);
             sharedTitle.text = store != null ? "COMBINED" : "CARGO";
-            sharedValue.text = twin ? "GUNS" : gun != null ? "GUN" : strip != null ? "STRIP" : store != null ? "LOAD" : "CRATES";
+            sharedValue.text = twin ? "GUNS" : gun != null ? "GUN" : strip != null ? "STRIP" : helion != null || triton != null ? "LASER" : store != null ? "LOAD" : "CRATES";
             hung = new[] { Weapons(shown[3]), Weapons(shown[4]) };
             for (int side = 0; side < pylonMarks.Length; side++) pylonMarks[side].gameObject.SetActive(shown[3 + side] != null);
             rounds = -1; word = null;
             if (laidOut) CockpitScreen.Repaint(panel, craft);
             laidOut = true;
-            Log.Event("stores_shown", "combined", twin ? "twin" : gun != null ? "gun" : strip != null ? "strip" : store != null ? store.name : "none", "heavy", racks, "pylons", (shown[3] != null ? 1 : 0) + (shown[4] != null ? 1 : 0));
+            Log.Event("stores_shown", "combined", twin ? "twin" : gun != null ? "gun" : strip != null ? "strip" : helion != null ? "helion" : triton != null ? "triton" : store != null ? store.name : "none", "heavy", racks, "pylons", (shown[3] != null ? 1 : 0) + (shown[4] != null ? 1 : 0));
         }
 
         private static Weapon[] Weapons(GameObject store) => store != null ? store.GetComponentsInChildren<Weapon>(true) : new Weapon[0];

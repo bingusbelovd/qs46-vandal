@@ -34,7 +34,7 @@ namespace QS46Vandal
             BladeLift = Ref<ConstantSpeedProp.PropBlade, Transform>("liftTransform");
         // Turbofan, TurbineEngine
         public static readonly AccessTools.FieldRef<Turbofan, ControlInputs> JetInputs = Ref<Turbofan, ControlInputs>("controlInputs");
-        public static readonly AccessTools.FieldRef<Turbofan, float> JetThrust = Ref<Turbofan, float>("currentThrust"), JetRpm = Ref<Turbofan, float>("currentRPM");
+        public static readonly AccessTools.FieldRef<Turbofan, float> JetRpm = Ref<Turbofan, float>("currentRPM");
         public static readonly AccessTools.FieldRef<Turbofan, AnimationCurve> JetBySpeed = Ref<Turbofan, AnimationCurve>("speedThrust");
         public static readonly AccessTools.FieldRef<TurbineEngine, float> MotorVolume = Ref<TurbineEngine, float>("volume"), MotorHealth = Ref<TurbineEngine, float>("condition");
         // instruments
@@ -51,7 +51,7 @@ namespace QS46Vandal
         public static readonly FieldInfo AutoHover = Need(typeof(ControlsFilter), "autoHover");
         public static readonly MethodInfo HoverMethod = AccessTools.Method(AutoHover.FieldType, "Hover", new[] { typeof(ControlInputs), typeof(Aircraft) }) ?? throw new MissingMethodException("ControlsFilter.AutoHover", "Hover");
         public static readonly AccessTools.FieldRef<ControlsFilter.FlyByWire, float> LimitFactor = Ref<ControlsFilter.FlyByWire, float>("limitFactorSmoothed"), PitchAdjuster = Ref<ControlsFilter.FlyByWire, float>("pitchAdjuster"),
-            RollTrim = Ref<ControlsFilter.FlyByWire, float>("rollTrim");
+            RollTrim = Ref<ControlsFilter.FlyByWire, float>("rollTrim"), AlphaLimit = Ref<ControlsFilter.FlyByWire, float>("alphaLimiter");
 
         private static AccessTools.FieldRef<T, F> Ref<T, F>(string name) => AccessTools.FieldRefAccess<T, F>(Need(typeof(T), name));
         public static FieldInfo Need(Type type, string name) => AccessTools.Field(type, name) ?? throw new MissingFieldException(type.FullName, name);

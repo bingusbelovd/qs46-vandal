@@ -16,10 +16,13 @@ namespace QS46Vandal
         /// Heavy or high up it wants more (Conversion.Automatic: 1.16 x LowestSpeed), and the drag then also begins later.</summary>
         public static float GunsSlow = 1f;
 
+        /// <summary>N, for both guns together: what they hold back at 175 m/s, 1.2 g. Behind a burner the square of the speed would tear at them with 4 to 5 g, which nobody would call a brake any more.</summary>
+        private const float Most = 110000f;
+
         private const float SlowTo = 100f, FastFrom = 125f, OverLowest = 1.22f, Rise = 15f;
 
-        /// <summary>The push in N; share: 0 folded, 1 out.</summary>
-        public static float Push(Aircraft craft, Hardpoint hardpoint, float share)
+        /// <summary>The push in N; share: 0 folded, 1 out; part: of the twin guns' drag.</summary>
+        public static float Push(Aircraft craft, Hardpoint hardpoint, float share, float part = 1f)
         {
             if (share <= 0f || !craft.LocalSim || hardpoint.part == null || hardpoint.part.rb == null) return 0f;
             Vector3 air = hardpoint.part.rb.linearVelocity - craft.GetWindVelocity();
@@ -27,7 +30,7 @@ namespace QS46Vandal
             if (v < 1f) return 0f;
             Conversion c = Conversion.Of(craft);
             float slow = Mathf.Max(SlowTo, c != null ? OverLowest * c.LowestSpeed : 0f), fast = Mathf.Max(FastFrom, slow + Rise);
-            float force = 0.5f * craft.airDensity * v * v * share * Mathf.Lerp(GunsSlow, Guns, Mathf.InverseLerp(slow, fast, v));
+            float force = part * Mathf.Min(0.5f * craft.airDensity * v * v * share * Mathf.Lerp(GunsSlow, Guns, Mathf.InverseLerp(slow, fast, v)), Most);
             hardpoint.part.rb.AddForce(-force / v * air);
             return force;
         }

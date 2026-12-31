@@ -20,6 +20,7 @@ namespace QS46Vandal
         /// <summary>0 = rotor law, 1 = jet law.</summary>
         public float Share { get; private set; }
         private float trim;
+        private float restG, restAlpha;                         // what the aircraft was built with
 
         /// <summary>As the hub of a helicopter does it: the pull of the rotors gets an arm by the stick. Side by side rotors have no other way to raise or lower the nose in the hover.</summary>
         public void Hub(Conversion c, ControlInputs pilot)
@@ -61,6 +62,7 @@ namespace QS46Vandal
             {
                 own.pitch = raw.x; own.yaw = raw.y; own.roll = raw.z; own.throttle = inputs.throttle;
                 Game.LimitFactor(jet) = 1f;
+                Limits(c, jet);
                 jet.Filter(a, own, w, true);
                 j = new Vector3(own.pitch, own.yaw, own.roll);
             }
@@ -69,6 +71,26 @@ namespace QS46Vandal
             if (Share >= 1f) { sum = new Vector3(o.x, o.y, -o.z) * 0.5f; before = Vector3.zero; }
             inputs.pitch = o.x; inputs.yaw = o.y; inputs.roll = o.z;
         }
+
+        /// <summary>N for each jet: from here on all of the wider limits.</summary>
+        private const float FullPush = 25000f;
+
+        /// <summary>
+        /// Nozzles that turn let the computer pull harder, 9 g instead of 8 and 17 degrees instead of 15, but only as far as the jets really push: with the lever back, on rotors or with one jet dead it is the aircraft it always was.
+        /// The nozzles alone hardly raise the nose, they sit only two metres behind the balance point; what they add is mostly roll at low speed.
+        /// </summary>
+        private void Limits(Conversion c, ControlsFilter.FlyByWire jet)
+        {
+            if (restG <= 0f) { restG = jet.GetGLimit(); restAlpha = Game.AlphaLimit(jet); }
+            EngineTuning e = c.Engine;
+            float push = e.Vector > 0f ? Mathf.Clamp01(Mathf.Min(c.Jets[0].Thrust, c.Jets[1].Thrust) / FullPush) * c.Seq.JetOpen : 0f;
+            jet.SetGLimit(Mathf.Lerp(restG, e.GLimit, push));
+            Game.AlphaLimit(jet) = Mathf.Lerp(restAlpha, e.Alpha, push);
+            allowedG = jet.GetGLimit(); allowedAlpha = Game.AlphaLimit(jet);
+        }
+        private float allowedG, allowedAlpha;
+        /// <summary>For the tests: what the computer allows at the moment; zero before the first step as a jet.</summary>
+        public string Said => System.FormattableString.Invariant($"g_limit={allowedG:0.0} alpha_limit={allowedAlpha:0.0}");
 
         private Vector3 Rotor(Aircraft a, Vector3 raw, Vector3 w)
         {

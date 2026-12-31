@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.7.0
+- New weapon for the Combined Bay: the Triton, a laser chaingun with two fold-out heads. 75 million, only in missions that allow event content
+- It fires 15 bolts of light a second, out to 11 km. Best against vehicles, helicopters, boats and buildings
+- With two or more targets locked, each head fires at one of its own
+- Its capacitor bank holds 10 seconds of fire and refills in 25
+- Mission makers: tick "Allow Event Content" under "Mission Parameters" in the mission editor. If you start or host a mission, you find the same switch under "Customize Mission"
+
+## 1.6.0
+- Fixed: the mod could stop other Blueprinter mods from loading correctly. If a part of it does not fit your game, it now steps back completely instead of leaving a broken patch behind
+- New in the loadout menu: Engines. Standard is free and flies as before. The Afterburner (10 million) reaches about 1,300 km/h and burns fuel fast. The Afterburner + Economizer (25 million) is as fast on half the fuel, and its swiveling nozzles make the aircraft a little more agile
+- Both upgrades have their own rotor housings, larger nozzles, flames and sounds
+- AI Vandals no longer stand on the pad: they take off by themselves, also from your side's stock
+- Includes the fix of 1.5.2: no more false "old version" messages when nothing is wrong
+
+## 1.5.2
+- No more false "old version" messages from Blueprinter, BepInEx or the mod itself when nothing is wrong
+- Nothing else changed since 1.5.1
+
 ## 1.5.1
 - Much stronger nose gear: it holds when the nose touches down first, when you brake hard on landing and over a kerb; the main legs hold a little more too
 - The twin 50 mm guns are a heavy brake while they are out: top speed about 450 km/h instead of 650

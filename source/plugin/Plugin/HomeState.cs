@@ -14,8 +14,8 @@ namespace QS46Vandal
     internal sealed class HomeState : AIPilotLandingState
     {
         private const float LookS = 1f, FindS = 10f, GroundS = 0.5f, FlareS = 2f;           // s between two looks at the place, two searches, two looks at the ground ahead, two flares
-        private const float KmPerKg = 0.27f;                                                // 780 km with 2,000 kg, and a third kept back
         private const float SmallDeck = 15000f, InUse = 5000f, Inside = 15f, Clear = 15f;   // m: a detour a large place is worth, and a free one; so far inside the base, or the game does not count it as home; no other aircraft so near the place
+        private const float Column = 260f, ColumnWide = 18f, ColumnSlow = 12f;               // m, m, m/s: nor one that hangs in the air over it: an aircraft that starts there goes straight up, turns, and may have to come down again
         private const float LostParts = 0.12f, HighEnough = 40f, StillMost = 10f;           // as the game's own AI; s standing somewhere else
         private const int Looks = 6;                                                        // points on the stretch ahead at which the ground is looked at
         private const int FaultsMost = 20;                                                  // Guard gives a site up after so many: then nobody would fly
@@ -39,11 +39,13 @@ namespace QS46Vandal
         {
             this.pilot = pilot;
             Initialize(pilot);
-            aircraft.SetFlightAssist(true);                                                 // also tells the flight computer which aircraft it flies
+            bool hovers = aircraft.IsAutoHoverEnabled();                                    // from DepartState: it has just left its pad and cannot go back to it
+            if (!hovers) aircraft.SetFlightAssist(true);                                    // also tells the flight computer which aircraft it flies
             // low on fuel the fighting state goes home in the middle of an evasion too, with its trigger still down: nobody else would let it go, and all flares would leave at once
             if (aircraft.countermeasureTrigger) aircraft.Countermeasures(false, aircraft.countermeasureManager.activeIndex);
             c = Conversion.Of(driver.Aircraft);
             plan = new HomePlan();
+            if (hovers) plan.FromHover(aircraft.rb.linearVelocity);
             stateDisplayName = "home: cruise";
             home = queued = null; blocked = broken = false; faults = 0;
             nextLook = nextFind = nextGround = nextFlare = still = 0f;
@@ -128,8 +130,15 @@ namespace QS46Vandal
             if (p.IsOccupied(a)) return true;
             // the queue only knows those who asked: a player's helicopter may stand there
             foreach (PersistentID id in a.NetworkHQ.factionUnits)
-                if (UnitRegistry.TryGetUnit((PersistentID?)id, out Unit u) && u is Aircraft other && other != a && !other.disabled && (other.transform.position - p.point.position).sqrMagnitude < Clear * Clear) return true;
+                if (UnitRegistry.TryGetUnit((PersistentID?)id, out Unit u) && u is Aircraft other && other != a && !other.disabled && OnIt(other, p)) return true;
             return false;
+        }
+
+        private static bool OnIt(Aircraft other, Airbase.VerticalLandingPoint p)
+        {
+            Vector3 d = other.transform.position - p.point.position;
+            if (d.sqrMagnitude < Clear * Clear) return true;
+            return d.y > 0f && d.y < Column && Flat(d).sqrMagnitude < ColumnWide * ColumnWide && other.rb != null && Flat(other.rb.linearVelocity - p.GetVelocity()).sqrMagnitude < ColumnSlow * ColumnSlow;
         }
 
         /// <summary>Which way is away from everything of our own, and how far the nearest of it is.</summary>
@@ -261,7 +270,8 @@ namespace QS46Vandal
         internal static Home Find(Aircraft a, Home except = null, float reach = float.MaxValue)
         {
             if (a == null || a.NetworkHQ == null) return null;
-            reach = Mathf.Min(reach, a.GetFuelQuantity() * KmPerKg * 1000f);
+            AircraftDriver driver = Airframe.DriverOf(a);
+            reach = Mathf.Min(reach, a.GetFuelQuantity() * EngineTuning.Of(driver != null ? driver.Engine : EngineKind.Standard).KmPerKg * 1000f);
             var large = new RunwayQuery { RunwayType = RunwayQueryType.Vertical, MinSize = 2f * a.maxRadius + 1f };
             var any = new RunwayQuery { RunwayType = RunwayQueryType.Vertical, MinSize = a.maxRadius };
             Home best = null;
@@ -291,7 +301,7 @@ namespace QS46Vandal
             private static bool Prefix(Aircraft ___aircraft, ref Airbase ___nearestAirbase)
             {
                 AircraftDriver d = ___aircraft != null && Conversion.Live.Count > 0 ? Conversion.Of(___aircraft)?.Driver : null;
-                if (d == null || !d.Launched) return true;
+                if (d == null || !d.AiFlown) return true;
                 Airbase found = null;
                 Guard.Run("home_find", () => found = Find(d.Aircraft)?.Base);
                 ___nearestAirbase = found;
@@ -380,6 +390,13 @@ namespace QS46Vandal
         private bool outbound, begun, leaning, jetAway;
         private float lost, landed, lever, rose, approachMost, dy, pull, climb, trim, carry;
         private Vector3 hold, drift;
+
+        /// <summary>It hovers on its rotors already: nothing to slow down and nothing to change, straight on to the place.</summary>
+        public void FromHover(Vector3 velocity)
+        {
+            Step = HomeStep.Approach; Why = "hovers"; hold = Flat(velocity);
+            begun = leaning = true; approachMost = WatchMost;                                // how far it is nobody knows yet
+        }
 
         public HomeOrder Next(in HomeSense s)
         {

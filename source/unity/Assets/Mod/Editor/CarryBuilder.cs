@@ -31,6 +31,7 @@ namespace QS46Vandal.Editor
             GameObject cradle = AssetDatabase.LoadAssetAtPath<GameObject>(cradlePath);
 
             var entries = new JArray();
+            int off = 0;
             foreach (JObject p in doc["packages"])
             {
                 string key = (string)p["key"];
@@ -79,6 +80,7 @@ namespace QS46Vandal.Editor
                 mount.Cargo = false;                                    // true would cast it to the game's own crates
                 mount.sortWeapons = false;
                 mount.mass = (float)p["mass"];
+                if (p["mounts"].Any(m => IsOff((string)m))) { SwitchOff(mount); off++; }
                 mount = Kit.Save(mount, Folder + key + "_mount.asset");
 
                 entries.Add(Kit.AssetRef(mount));
@@ -89,7 +91,22 @@ namespace QS46Vandal.Editor
                 });
             }
             Kit.AddOp("OpAddToEncyclopedia", new JObject { ["entries"] = entries });
-            Kit.Log($"{entries.Count} packages for {doc["carrier"]}, cradle: {(cradle != null ? cradlePath : "none")}");
+            Kit.Log($"{entries.Count} packages for {doc["carrier"]}, {off} of them switched off, cradle: {(cradle != null ? cradlePath : "none")}");
+        }
+
+        /// <summary>One of our own weapons that is switched off in mounts/(key).json ("mount": "disabled"). A package that carries it is not offered either. It stays registered: the network counts places in the game's lists.</summary>
+        private static bool IsOff(string key)
+        {
+            string path = Path.Combine(StockIndex.Root, "mounts", key + ".json");
+            return key.Length > 0 && File.Exists(path) && (bool?)JObject.Parse(File.ReadAllText(path))["mount"]?["disabled"] == true;
+        }
+
+        /// <summary>The game's own switch, a private field: no menu lists the mount and no server hands it out.</summary>
+        private static void SwitchOff(WeaponMount mount)
+        {
+            var so = new SerializedObject(mount);
+            (so.FindProperty("disabled") ?? throw new Exception("WeaponMount has no field 'disabled' any more (game update?)")).boolValue = true;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static string Source(string file)

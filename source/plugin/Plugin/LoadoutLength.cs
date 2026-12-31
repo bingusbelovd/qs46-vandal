@@ -4,7 +4,7 @@ using NuclearOption.SavedMission;
 namespace QS46Vandal
 {
     /// <summary>
-    /// A mission saved with 1.0.2 holds six weapon sets for this aircraft, 1.1 has nine. The game throws a loadout of another length away and takes the default (WeaponManager.InitializeWeaponManager).
+    /// A mission saved with 1.0.2 holds six weapon sets for this aircraft, one from 1.1 to 1.5 nine, since 1.6 there are ten. The game throws a loadout of another length away and takes the default (WeaponManager.InitializeWeaponManager).
     /// The new sets are the last ones, so the old entries mean what they meant: the missing ones are added empty. Everyone who joins gets the loadout from the server, so it only matters there.
     /// </summary>
     [HarmonyPatch(typeof(SavedLoadout), nameof(SavedLoadout.CreateLoadout), typeof(WeaponManager))]

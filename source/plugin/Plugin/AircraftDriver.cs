@@ -27,6 +27,10 @@ namespace QS46Vandal
         /// Known from Aircraft.SetLocalSim on, before anything of ours is attached.
         /// </summary>
         public bool Launched { get; private set; }
+        /// <summary>Started from the ground by one of the game's own pilots; DepartState sets it. Nothing on the other machines needs it: they follow the inputs and ConvertNet.</summary>
+        internal bool Departs { get; set; }
+        /// <summary>On the server: a pilot of the game flies it and knows the change between rotors and jets.</summary>
+        public bool AiFlown => Launched || Departs;
         /// <summary>Nobody has reported a state of its wings yet: this machine sees it from its first moment. False on a machine that joins later.</summary>
         public bool JustLaunched { get; private set; }
 
@@ -40,6 +44,44 @@ namespace QS46Vandal
         }
 
         private Dictionary<string, Transform> sockets;
+
+        /// <summary>What the two engines are doing, left then right. There from the first moment, also in the hangar preview, where nothing runs and only the kind is set.</summary>
+        internal EngineState[] Engines { get; private set; } = { new EngineState(), new EngineState { Right = true } };
+        /// <summary>The engine this aircraft carries: read from what really hangs in the set "Engines", Standard until that is known.</summary>
+        internal EngineKind Engine { get; private set; }
+
+        /// <summary>
+        /// Puts an engine in. Called whenever the loadout is put on (preview and flight, every machine) and once more at the end of OnInitialize, because either may come first. The same engine twice does no harm.
+        /// </summary>
+        internal void SetEngine(EngineKind kind)
+        {
+            Conversion c = Aircraft != null ? Conversion.Of(Aircraft) : null;               // none in the hangar, and none yet when the loadout comes first
+            if (c != null && !c.Fit(EngineTuning.Of(kind))) kind = EngineKind.Standard;      // then it must not look and warn like the other one either
+            bool other = kind != Engine;
+            Engine = kind;
+            Guard.Run("engine_nodes", FindEngines);
+            foreach (EngineState e in Engines)
+            {
+                e.Kind = kind;
+                e.Swivel = null;
+                if (e.Jet != null) Guard.Run("engine_swivel", () => { if (EngineTuning.Of(kind).Vector > 0f) e.Swivel = JetUnit.Swivel(e.Jet); else JetUnit.Straighten(e.Jet); });
+            }
+            Guard.Run("engine_overspeed", () => SpeedLimits.Tell(this));
+            Housings.Fit(this, kind);                                 // housing and nozzle, both or neither
+            if (other) Log.Event("engine", "kind", kind, "unit", Aircraft != null ? Aircraft.persistentID.Id : 0, "display", IsDisplayCopy);
+        }
+
+        /// <summary>Which nozzle is left and which right. The nodes stay the same as long as the aircraft lives.</summary>
+        private void FindEngines()
+        {
+            if (Engines[0].Jet != null && Engines[1].Jet != null) return;
+            foreach (Turbofan t in All<Turbofan>())
+            {
+                EngineState e = Engines[transform.InverseTransformPoint(t.transform.position).x > 0f ? 1 : 0];
+                e.Jet = JetUnit.NozzleOf(t);
+                e.Nozzle = e.Jet.transform;
+            }
+        }
 
         private void Awake()
         {
@@ -63,6 +105,7 @@ namespace QS46Vandal
             Unmanned.WatchRoot(this);
             Guard.Run("conversion_attach", () => Conversion.Attach(this));
             Guard.Run("conversion_sounds_attach", () => ConversionSounds.Attach(this));
+            Guard.Run("engine_attach", () => SetEngine(EngineChoice.Read(Aircraft.weaponManager)));
             Log.Event("spawn", "unit", Aircraft.persistentID.Id, "key", Aircraft.definition.jsonKey, "player", Aircraft.Player != null);
         });
 

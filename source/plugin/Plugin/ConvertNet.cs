@@ -41,6 +41,7 @@ namespace QS46Vandal
         {
             writer.WriteByte(Protocol);
             Write(writer, Now);
+            if (initialState) foreach (byte b in Charge()) writer.WriteByte(b);
             return true;
         }
 
@@ -49,8 +50,40 @@ namespace QS46Vandal
             ServerProtocol = reader.ReadByte();
             Data d = Read(reader);
             if (ServerProtocol != Protocol) return;
+            if (initialState) { charge = new[] { reader.ReadByte(), reader.ReadByte(), reader.ReadByte() }; chargeAt = Time.unscaledTime; }
             Now = d;
             Seen = true;
+        }
+
+        private byte[] charge;                                    // bank, cell: 0 .. 250; locked: 0 or 1. 255: no laser yet, so a full one
+        private float chargeAt;
+
+        /// <summary>Server, once for everybody who joins and for every new aircraft: what the Helion or the Triton has left, whichever is in the bay. From then on each machine counts by itself, as before.</summary>
+        private byte[] Charge()
+        {
+            Aircraft a = GetComponent<Aircraft>();
+            HelionPower p = HelionBay.Of(a)?.Power;
+            if (p != null) return Bytes(p.BankShare, p.CellShare, p.Locked);
+            TritonPower t = TritonBay.Of(a)?.Power;
+            return t == null ? new byte[] { 255, 255, 0 } : Bytes(t.BankShare, t.CellShare, t.Locked);
+        }
+
+        private static byte[] Bytes(float bank, float cell, bool locked) => new[] { (byte)Mathf.RoundToInt(bank * 250f), (byte)Mathf.RoundToInt(cell * 250f), (byte)(locked ? 1 : 0) };
+
+        /// <summary>From HelionBay, when the weapon is there.</summary>
+        internal void Learn(HelionPower p)
+        {
+            if (charge == null || charge[0] > 250 || charge[1] > 250) return;
+            p.Learn(charge[0] / 250.0, charge[1] / 250.0, charge[2] == 1, Time.unscaledTime - chargeAt);
+            charge = null;
+        }
+
+        /// <summary>From TritonBay, the same.</summary>
+        internal void Learn(TritonPower p)
+        {
+            if (charge == null || charge[0] > 250 || charge[1] > 250) return;
+            p.Learn(charge[0] / 250.0, charge[1] / 250.0, charge[2] == 1, Time.unscaledTime - chargeAt);
+            charge = null;
         }
 
         private static void Write(NetworkWriter w, Data d) { w.WriteByte(d.Flags); w.WriteByte(d.Stage); w.WriteByte(d.Fold); w.WriteByte(d.Wing); }

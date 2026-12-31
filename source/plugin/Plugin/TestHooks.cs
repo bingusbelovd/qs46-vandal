@@ -90,12 +90,47 @@ namespace QS46Vandal
             return System.FormattableString.Invariant($"load={string.Join(",", a.loadout.mounts.Select(m => m.WeaponMount == null ? "-" : m.WeaponMount.jsonKey))} mass={a.GetMass():0} charge_kj={p.GetChargeKJ():0} full={p.GetCharge():0.00} radar=[{radars}] laser=[{lasers}] knows={(a.NetworkHQ != null ? a.NetworkHQ.trackingDatabase.Count : -1)}");
         }));
 
-        /// <summary>{"flat":true}: the old flat HUD, {"flat":false}: the 3D one (F8 in the game), {}: no change. Tells what both throttle gauges say and which picture both tilt gauges show.</summary>
-        internal static string Hud(bool? flat)
+        /// <summary>
+        /// Both engines as this machine sees them, first those of the player's own aircraft, else of the first one flying. {"display":true}: the one in the hangar menu; {"unit":id}: a certain aircraft, also that of another player.
+        /// "engine set" with {"kind":"standard|afterburner|economizer"} changes them on this machine first, until the game puts the loadout on again.
+        /// The names in NozzleRig.T and Plume.T set strengths of the picture, e.g. {"burner":1}: a flame whatever the engine does, -1 = off again.
+        /// </summary>
+        internal static string Engine(string argsJson, bool set)
         {
+            Newtonsoft.Json.Linq.JObject a = string.IsNullOrEmpty(argsJson) ? new Newtonsoft.Json.Linq.JObject() : Newtonsoft.Json.Linq.JObject.Parse(argsJson);
+            bool display = (bool?)a["display"] ?? false; uint unit = (uint?)a["unit"] ?? 0;
+            IEnumerable<AircraftDriver> all = AircraftDriver.Live.Where(x => x != null && x.Aircraft != null && x.IsDisplayCopy == display && (unit == 0 || x.Aircraft.persistentID.Id == unit));
+            AircraftDriver d = all.FirstOrDefault(x => x.IsLocalPlayer) ?? all.LastOrDefault();
+            if (d == null) return "no aircraft";
+            if (set)
+            {
+                if (!System.Enum.TryParse((string)a["kind"], true, out EngineKind kind)) return "unknown engine '" + a["kind"] + "'";
+                d.SetEngine(kind);
+            }
+            foreach (var p in a) { if (NozzleRig.T.ContainsKey(p.Key)) NozzleRig.T[p.Key] = (float)p.Value; else if (Plume.T.ContainsKey(p.Key)) Plume.T[p.Key] = (float)p.Value; }
+            string shown = NozzleRig.Describe(d.Aircraft) + "\n" + Housings.Describe(d);
+            Conversion c = Conversion.Of(d.Aircraft);
+            string One(int i)
+            {
+                EngineState s = d.Engines[i];
+                JetUnit j = c != null ? c.Jets[i] : null;
+                return System.FormattableString.Invariant($"{(s.Right ? "R" : "L")}[kind={s.Kind} burner={s.Burner:0.00} dry={s.Dry:0.00} spool={s.Spool:0.00} dead={s.Dead} vector={s.Vectored.x:0.0}/{s.Vectored.y:0.0} swivel={(s.Swivel != null ? s.Swivel.localEulerAngles.ToString("0.0") : "none")} nozzle={(s.Nozzle != null ? s.Nozzle.name : "none")} lever={(j != null ? j.Lever : 0f):0.00} kN={(j != null ? j.Thrust / 1000f : 0f):0.0} kg_s={(j != null ? j.FuelFlow : 0f):0.00}]");
+            }
+            var heat = (List<IRSource>)HarmonyLib.AccessTools.Field(typeof(Unit), "IRSources").GetValue(d.Aircraft);
+            if (c == null) return $"ok kind={d.Engine} display={d.IsDisplayCopy} {One(0)} {One(1)}\n{shown}";
+            return System.FormattableString.Invariant($"ok kind={d.Engine} ready={c.BurnerReady} stage={c.Seq.Stage} v={d.Aircraft.speed:0.0} kmh={d.Aircraft.speed * 3.6f:0} h={d.Aircraft.GlobalPosition().y:0} kg_s={c.Jets.Sum(j => j.FuelFlow):0.00} fuel={d.Aircraft.GetFuelQuantity():0} heat={heat.Sum(x => x.intensity):0.0} g={d.Aircraft.gForce:0.0} unit={d.Aircraft.persistentID.Id} {c.Law.Said} {One(0)} {One(1)}\n{shown}");
+        }
+
+        /// <summary>
+        /// {"flat":true}: the old flat HUD, {"flat":false}: the 3D one (F8 in the game), {}: no change. {"gauges":false}: as if the player had switched the gauges off in the settings, true = on again; in memory only, not saved.
+        /// Tells what both throttle gauges say, whether the borrowed burner line of the flat one is shown, and which picture both tilt gauges show.
+        /// </summary>
+        internal static string Hud(bool? flat, bool? gauges)
+        {
+            if (gauges != null) { PlayerSettings.gauges = gauges.Value; if (SceneSingleton<HUDAppManager>.i != null) SceneSingleton<HUDAppManager>.i.RefreshSettings(); }
             var manager = SceneSingleton<NuclearOption.PhysicalHUD.HUDModeManager>.i;
             if (flat != null) manager.SetMode(flat.Value ? NuclearOption.PhysicalHUD.HUDMode.LegacyCanvas : NuclearOption.PhysicalHUD.HUDMode.Physical3D);
-            var told = new List<string> { "mode=" + manager.CurrentMode };
+            var told = new List<string> { "mode=" + manager.CurrentMode, "gauges=" + PlayerSettings.gauges, "burner_line=" + BurnerMarks.LineShown };
             string Says(Component g) => string.Join("/", g.GetComponentsInChildren<TMPro.TMP_Text>(true).Select(t => t.text));
             foreach (var g in FindObjectsByType<ThrottleGauge>(FindObjectsInactive.Include, FindObjectsSortMode.None)) told.Add($"throttle_flat={Says(g)}");
             foreach (var g in FindObjectsByType<NuclearOption.PhysicalHUD.PhysicalThrottleGauge>(FindObjectsInactive.Include, FindObjectsSortMode.None)) told.Add($"throttle_3d={Says(g)}");

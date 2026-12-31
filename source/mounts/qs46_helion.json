@@ -1,0 +1,162 @@
+{
+ "$schema": "../../kit/mounts/mount.schema.json",
+ "schemaVersion": 1,
+ "id": "qs46_helion",
+ "kind": "turret",
+ "like": "turret_30mm_chaingun",
+ "info": {
+  "weaponName": "Helion 315kW Pulsed Laser",
+  "shortName": "HELION",
+  "description": "A 315 kW pulsed laser on two fold-out arms, effective against missiles and aircraft out to 20 km and at its best in the thin air at height. The capacitor bank holds 12 seconds of fire and refills in 25 seconds. The power comes from a fast-burning RTG: a polonium core keeps a thermal cell molten, with the engines on or off. Empty the bank too often and the refill slows down until you rearm or pause.",
+  "energy": true,
+  "gun": false,
+  "boresight": true,
+  "fireInterval": 0,
+  "muzzleVelocity": 60000,
+  "dragCoef": 0,
+  "pierceDamage": 0,
+  "blastDamage": 0,
+  "massPerRound": 0,
+  "costPerRound": 0,
+  "armorTierEffectiveness": 1,
+  "visibilityWhenFired": 4000,
+  "effectiveness.antiSurface": 0,
+  "effectiveness.antiAir": 0.2,
+  "effectiveness.antiMissile": 0.3,
+  "effectiveness.antiRadar": 0,
+  "targetRequirements.maxRange": 20000,
+  "targetRequirements.minRange": 0,
+  "targetRequirements.maxSpeed": 100000,
+  "targetRequirements.lineOfSight": true,
+  "targetRequirements.minAlignment": 40
+ },
+ "gun": {
+  "fireRate": 400,
+  "magazineCapacity": 1,
+  "magazines": 0,
+  "bulletSpread": 0,
+  "bulletSelfDestruct": 1,
+  "recoilImpulse": 0,
+  "recoilTravel": 0,
+  "tracerRatio": 0
+ },
+ "turret": {
+  "stowed": true,
+  "traverseRate": 60,
+  "traverseRange": 45,
+  "elevationRate": 45,
+  "minElevation": -25,
+  "maxElevation": 25,
+  "lockTime": 0.5,
+  "aimSolver.correctShots": false,
+  "aimSolver.rakeAmount": 0
+ },
+ "mount": {
+  "GearSafety": true,
+  "GroundSafety": true,
+  "disabled": true
+ },
+ "muzzles": [
+  "muzzle_1"
+ ],
+ "cones": [
+  {
+   "node": "cone_1",
+   "angle": 46
+  }
+ ],
+ "effects": null,
+ "mass": 690,
+ "drag": 0,
+ "rcs": 0,
+ "cost": 6.5,
+ "extraComponents": [
+  {
+   "node": "qs46_helion",
+   "type": "mod:HelionSettings",
+   "fields": {
+    "arm": {
+     "ref": "helion_arm#Transform"
+    },
+    "level": {
+     "ref": "helion_level#Transform"
+    },
+    "yoke": {
+     "ref": "helion_yoke#Transform"
+    },
+    "head": {
+     "ref": "helion_head#Transform"
+    },
+    "lens": {
+     "ref": "helion_lens#Transform"
+    },
+    "arm2": {
+     "ref": "helion_arm_L#Transform"
+    },
+    "level2": {
+     "ref": "helion_level_L#Transform"
+    },
+    "yoke2": {
+     "ref": "helion_yoke_L#Transform"
+    },
+    "head2": {
+     "ref": "helion_head_L#Transform"
+    },
+    "lens2": {
+     "ref": "helion_lens_L#Transform"
+    },
+    "aim": {
+     "ref": "aim#Transform"
+    },
+    "swingDegrees": -96.84,
+    "doors": [
+     "leaf_R",
+     "sill_R",
+     "leaf_L",
+     "sill_L"
+    ],
+    "doorLead": 0.15,
+    "swing": 0.75,
+    "lingering": 3,
+    "closeShare": 0.45,
+    "inboard": 12,
+    "outboard": 45,
+    "stop": 20,
+    "pitch": 25,
+    "yawRate": 60,
+    "pitchRate": 45
+   }
+  }
+ ],
+ "icon": "mounts/qs46_helion_icon.png",
+ "visuals": {
+  "materials": {
+   "helion": {
+    "kind": "lit",
+    "textures": {
+     "_BaseMap": "mounts/qs46_helion_b.png",
+     "_BumpMap": "mounts/qs46_helion_n.png",
+     "_MetallicGlossMap": "mounts/qs46_helion_m.png",
+     "_OcclusionMap": "mounts/qs46_helion_ao.png"
+    },
+    "floats": {
+     "_Metallic": 1,
+     "_Smoothness": 1
+    },
+    "colors": {
+     "_BaseColor": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "textureSize": 2048,
+  "lod": {
+   "lod0": 0.02,
+   "cull": 0.0022
+  }
+ }
+}
